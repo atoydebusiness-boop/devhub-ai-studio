@@ -1,6 +1,27 @@
 {
   "providers": [
     {
+      "availableInEditions": ["global"],
+      "defaultChatEndpoint": "openai-chat-completions",
+      "description": "DevHub Brasil - AI model provider",
+      "endpointConfigs": {
+        "openai-chat-completions": {
+          "adapterFamily": "openai-compatible",
+          "baseUrl": "https://api.devhubbrasil.com/v1"
+        }
+      },
+      "id": "devhub",
+      "metadata": {
+        "website": {
+          "apiKey": "https://devhubbrasil.com/console",
+          "docs": "https://devhubbrasil.com",
+          "models": "https://devhubbrasil.com",
+          "official": "https://devhubbrasil.com"
+        }
+      },
+      "name": "DevHub Brasil"
+    },
+    {
       "availableInEditions": ["global", "cn"],
       "defaultChatEndpoint": "openai-chat-completions",
       "description": "CherryIN - AI model provider",
@@ -3028,5 +3049,5 @@
       "name": "Command Code"
     }
   ],
-  "version": "4a5c189a267b8c77"
+  "version": "5849cf8066b316c6"
 }

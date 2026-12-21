@@ -17,6 +17,7 @@ import p_commandcode from './commandcode'
 import p_copilot from './copilot'
 import p_dashscope from './dashscope'
 import p_deepseek from './deepseek'
+import p_devhub from './devhub'
 import p_dmxapi from './dmxapi'
 import p_doubao from './doubao'
 import p_fireworks from './fireworks'
@@ -72,6 +73,7 @@ import p_zhipu from './zhipu'
 
 /** Every provider, in registry order. Source of truth for data/providers.json + data/provider-models.json. */
 export const PROVIDERS: Provider[] = [
+  p_devhub,
   p_cherryin,
   p_silicon,
   p_aihubmix,

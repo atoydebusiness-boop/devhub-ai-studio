@@ -101,9 +101,11 @@ describe('catalog ↔ source sync (regenerate guard)', () => {
     }
   )
 
-  it('keeps AMD GPU Cloud in the twentieth slot used to seed new profiles', () => {
-    expect(PROVIDERS[19]?.id).toBe('radeon-cloud')
-    expect(providers[19]?.id).toBe('radeon-cloud')
+  it('keeps DevHub Brasil first and AMD GPU Cloud in the twenty-first slot used to seed new profiles', () => {
+    expect(PROVIDERS[0]?.id).toBe('devhub')
+    expect(providers[0]?.id).toBe('devhub')
+    expect(PROVIDERS[20]?.id).toBe('radeon-cloud')
+    expect(providers[20]?.id).toBe('radeon-cloud')
   })
 
   it('makes CherryIN available in the China edition', () => {
