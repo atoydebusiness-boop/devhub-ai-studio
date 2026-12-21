@@ -11,16 +11,16 @@ const TOKEN_STORAGE_KEY = 'bailian_token'
 
 // Token 工具函数
 export const saveBailianToken = (token: string): void => {
-  localStorage.setItem(TOKEN_STORAGE_KEY, token)
+  sessionStorage.setItem(TOKEN_STORAGE_KEY, token)
 }
 
 export const getBailianToken = (): string | null => {
-  const token = localStorage.getItem(TOKEN_STORAGE_KEY)
+  const token = sessionStorage.getItem(TOKEN_STORAGE_KEY)
   return token
 }
 
 export const clearBailianToken = (): void => {
-  localStorage.removeItem(TOKEN_STORAGE_KEY)
+  sessionStorage.removeItem(TOKEN_STORAGE_KEY)
 }
 
 // ========== 类型定义 ==========

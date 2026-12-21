@@ -3,6 +3,7 @@ import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-cor
 
 import type { McpConfigSample, McpSkillPermission } from '@shared/data/types/mcpServer'
 
+import { encryptedJson } from '../secretCodec'
 import { createUpdateTimestamps, uuidPrimaryKey } from './_columnHelpers'
 
 /**
@@ -23,9 +24,9 @@ export const mcpServerTable = sqliteTable(
     command: text(),
     cwd: text(),
     registryUrl: text(),
-    args: text({ mode: 'json' }).$type<string[]>(),
-    env: text({ mode: 'json' }).$type<Record<string, string>>(),
-    headers: text({ mode: 'json' }).$type<Record<string, string>>(),
+    args: encryptedJson<string[] | null>(undefined, null),
+    env: encryptedJson<Record<string, string> | null>(undefined, null),
+    headers: encryptedJson<Record<string, string> | null>(undefined, null),
     provider: text(),
     providerUrl: text(),
     logoUrl: text(),
@@ -36,7 +37,7 @@ export const mcpServerTable = sqliteTable(
     dxtPath: text(),
     reference: text(),
     searchKey: text(),
-    configSample: text({ mode: 'json' }).$type<McpConfigSample>(),
+    configSample: encryptedJson<McpConfigSample | null>(undefined, null),
     skillPermissions: text({ mode: 'json' }).$type<Record<string, McpSkillPermission>>(),
     shouldConfig: integer({ mode: 'boolean' }),
     sortOrder: integer().default(0),

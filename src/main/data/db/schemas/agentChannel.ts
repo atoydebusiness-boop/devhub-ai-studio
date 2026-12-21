@@ -5,6 +5,7 @@ import type { AgentPermissionMode } from '@shared/data/api/schemas/agents'
 import type { AgentSessionWorkspaceSource } from '@shared/data/api/schemas/agentWorkspaces'
 import type { ChannelType } from '@shared/data/types/channel'
 
+import { encryptedJson } from '../secretCodec'
 import { createUpdateTimestamps, uuidPrimaryKey } from './_columnHelpers'
 import { agentTable } from './agent'
 import { agentSessionTable } from './agentSession'
@@ -25,7 +26,7 @@ export const agentChannelTable = sqliteTable(
     agentId: text().references(() => agentTable.id, { onDelete: 'set null' }),
     sessionId: text().references(() => agentSessionTable.id, { onDelete: 'set null' }),
     workspace: text({ mode: 'json' }).$type<AgentSessionWorkspaceSource>().notNull(),
-    config: text({ mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    config: encryptedJson<Record<string, unknown>>(undefined, {}).notNull(),
     isActive: integer({ mode: 'boolean' }).notNull().default(true),
     activeChatIds: text({ mode: 'json' })
       .$type<string[]>()

@@ -15,6 +15,7 @@ import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import type { EndpointType } from '@shared/data/types/model'
 import type { ApiKeyEntry, AuthConfig, EndpointConfigOverride, ProviderSettings } from '@shared/data/types/provider'
 
+import { encryptedJson } from '../secretCodec'
 import { createUpdateTimestamps, orderKeyColumns, orderKeyIndex } from './_columnHelpers'
 
 /**
@@ -59,13 +60,13 @@ export const userProviderTable = sqliteTable(
     defaultChatEndpoint: text().$type<EndpointType>(),
 
     /** API Keys array */
-    apiKeys: text({ mode: 'json' }).$type<ApiKeyEntry[]>().default([]),
+    apiKeys: encryptedJson<ApiKeyEntry[]>(undefined, []).default([]),
 
     /** Unified auth configuration for different auth methods */
-    authConfig: text({ mode: 'json' }).$type<AuthConfig>(),
+    authConfig: encryptedJson<AuthConfig | null>(undefined, null),
 
     /** Provider-specific settings as JSON */
-    providerSettings: text({ mode: 'json' }).$type<ProviderSettings>(),
+    providerSettings: encryptedJson<ProviderSettings | null>(undefined, null),
 
     /** Whether this provider is enabled */
     isEnabled: integer({ mode: 'boolean' }).notNull().default(false),

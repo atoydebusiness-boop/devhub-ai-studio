@@ -3,6 +3,7 @@ import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-cor
 
 import type { LocalAgentAccount, LocalAgentConfiguration, LocalAgentModelSelection } from '@shared/ai/localAgent'
 
+import { encryptedJson } from '../secretCodec'
 import { createUpdateTimestamps, uuidPrimaryKey } from './_columnHelpers'
 import { agentTable } from './agent'
 
@@ -13,7 +14,7 @@ export const agentProviderTable = sqliteTable(
     presetId: text().$type<LocalAgentConfiguration['presetId']>(),
     executable: text(),
     args: text({ mode: 'json' }).$type<LocalAgentConfiguration['args']>(),
-    env: text({ mode: 'json' }).$type<LocalAgentConfiguration['env']>(),
+    env: encryptedJson<LocalAgentConfiguration['env'] | null>(undefined, null),
     encryptedEnv: text(),
     account: text({ mode: 'json' }).$type<LocalAgentAccount>(),
     ...createUpdateTimestamps

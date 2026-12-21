@@ -13,6 +13,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { net } from 'electron'
 import * as z from 'zod'
 
+import { decodeSecretJson, encodeSecretJson } from '@data/db/secretCodec'
 import { loggerService } from '@logger'
 import { MAX_FILE_SIZE_BYTES, readResponseBytes } from '@main/utils/downloadAsBase64'
 
@@ -622,7 +623,7 @@ function buildTextMessage(
 async function loadCredentials(tokenPath: string): Promise<Credentials | undefined> {
   try {
     const raw = await readFile(tokenPath, 'utf8')
-    const result = CredentialsSchema.safeParse(JSON.parse(raw))
+    const result = CredentialsSchema.safeParse(decodeSecretJson(raw.trim(), null))
     if (!result.success) {
       throw new Error(`Invalid credentials format in ${tokenPath}`)
     }
@@ -637,7 +638,8 @@ async function loadCredentials(tokenPath: string): Promise<Credentials | undefin
 
 async function saveCredentials(credentials: Credentials, tokenPath: string): Promise<void> {
   await mkdir(path.dirname(tokenPath), { recursive: true, mode: 0o700 })
-  await writeFile(tokenPath, `${JSON.stringify(credentials, null, 2)}\n`, { mode: 0o600 })
+  // Sealed with safeStorage when available; legacy plaintext files stay readable.
+  await writeFile(tokenPath, `${encodeSecretJson(credentials) ?? JSON.stringify(credentials)}\n`, { mode: 0o600 })
   await chmod(tokenPath, 0o600)
 }
 
@@ -1200,9 +1202,11 @@ export class WeixinBot {
       for (const [k, v] of this.contextTokens) {
         tokens[k] = v
       }
-      writeFile(this.contextTokenPath, JSON.stringify(tokens), { mode: 0o600 }).catch((err) => {
-        logger.warn('Failed to persist context tokens', { error: err instanceof Error ? err.message : String(err) })
-      })
+      writeFile(this.contextTokenPath, encodeSecretJson(tokens) ?? JSON.stringify(tokens), { mode: 0o600 }).catch(
+        (err) => {
+          logger.warn('Failed to persist context tokens', { error: err instanceof Error ? err.message : String(err) })
+        }
+      )
     } catch (err) {
       logger.warn('Failed to persist context tokens', { error: err instanceof Error ? err.message : String(err) })
     }
@@ -1213,7 +1217,7 @@ export class WeixinBot {
     try {
       if (!fs.existsSync(this.contextTokenPath)) return
       const raw = fs.readFileSync(this.contextTokenPath, 'utf8')
-      const tokens = JSON.parse(raw) as Record<string, string>
+      const tokens = decodeSecretJson<Record<string, string>>(raw.trim(), {})
       let count = 0
       for (const [userId, token] of Object.entries(tokens)) {
         if (typeof token === 'string' && token) {

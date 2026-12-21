@@ -209,6 +209,18 @@ vi.mock('electron', async () => {
       getAllDisplays: vi.fn()
     },
     Notification: vi.fn(),
+    // Reversible fake cipher with a visible marker so tests can prove a
+    // stored value was sealed (secretCodec) without an OS key store.
+    safeStorage: {
+      isEncryptionAvailable: vi.fn(() => true),
+      getSelectedStorageBackend: vi.fn(() => 'gnome_libsecret'),
+      encryptString: vi.fn((value: string) => Buffer.from(`sealed:${value}`, 'utf8')),
+      decryptString: vi.fn((buffer: Buffer) => {
+        const text = buffer.toString('utf8')
+        if (!text.startsWith('sealed:')) throw new Error('mock safeStorage: not sealed by this machine')
+        return text.slice('sealed:'.length)
+      })
+    },
     net: {
       fetch: vi.fn(),
       isOnline: vi.fn(() => true),

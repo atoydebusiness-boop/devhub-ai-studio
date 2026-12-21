@@ -69,7 +69,7 @@ afterEach(cleanup)
 
 it('configures a provider inside Marketplace and retains its saved API key when reopened', async () => {
   const user = userEvent.setup()
-  localStorage.setItem('modelscope_token', 'saved-token')
+  sessionStorage.setItem('modelscope_token', 'saved-token')
   render(<Catalog />)
   const configure = screen.getByRole('button', { name: 'Configure: ModelScope' })
   await user.click(configure)
@@ -77,7 +77,7 @@ it('configures a provider inside Marketplace and retains its saved API key when 
   const token = await screen.findByDisplayValue('saved-token')
   await user.clear(token)
   await user.type(token, 'replacement-token')
-  expect(localStorage.getItem('modelscope_token')).toBe('replacement-token')
+  expect(sessionStorage.getItem('modelscope_token')).toBe('replacement-token')
   await user.click(screen.getByRole('button', { name: /^Close$/ }))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   expect(configure).toHaveFocus()

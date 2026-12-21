@@ -1,5 +1,6 @@
 import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 
+import { encryptedText } from '../secretCodec'
 import { createUpdateTimestamps } from './_columnHelpers'
 import { pluginTable } from './plugin'
 
@@ -54,8 +55,8 @@ export const pluginEntityStateTable = sqliteTable(
 /**
  * Plugin secret table - Main-process isolated credentials per plugin.
  *
- * Follows Cherry Studio's unified Main-process SQLite credential convention
- * without per-table `safeStorage`; raw values never leave Main or enter logs.
+ * Sealed at rest with Electron safeStorage (see ../secretCodec); raw values
+ * never leave Main or enter logs.
  */
 export const pluginSecretTable = sqliteTable(
   'plugin_secret',
@@ -64,7 +65,7 @@ export const pluginSecretTable = sqliteTable(
       .notNull()
       .references(() => pluginTable.id, { onDelete: 'cascade' }),
     key: text().notNull(),
-    secretValue: text().notNull(),
+    secretValue: encryptedText().notNull(),
     ...createUpdateTimestamps
   },
   (t) => [primaryKey({ columns: [t.pluginId, t.key] })]

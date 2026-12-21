@@ -11,15 +11,15 @@ const TOKEN_STORAGE_KEY = 'modelscope_token'
 export const MODELSCOPE_HOST = 'https://www.modelscope.cn'
 
 export const saveModelScopeToken = (token: string): void => {
-  localStorage.setItem(TOKEN_STORAGE_KEY, token)
+  sessionStorage.setItem(TOKEN_STORAGE_KEY, token)
 }
 
 export const getModelScopeToken = (): string | null => {
-  return localStorage.getItem(TOKEN_STORAGE_KEY)
+  return sessionStorage.getItem(TOKEN_STORAGE_KEY)
 }
 
 export const clearModelScopeToken = (): void => {
-  localStorage.removeItem(TOKEN_STORAGE_KEY)
+  sessionStorage.removeItem(TOKEN_STORAGE_KEY)
 }
 
 interface ModelScopeServer {

@@ -17,6 +17,7 @@ import { applyMigrations } from './applyMigrations'
 import { hasPendingDatabaseUpgrade, runDatabaseUpgrade } from './databaseUpgrade'
 import { checkpointTruncateAssert } from './restore/checkpoint'
 import { snapshotTo } from './restore/snapshot'
+import { sealLegacyPlaintextSecrets } from './secretMigration'
 import { seeders } from './seeding/seederRegistry'
 import { SeedRunner } from './seeding/SeedRunner'
 import type { DbOrTx, DbType } from './types'
@@ -150,6 +151,22 @@ export class DbService extends BaseService {
     this.configurePragmas()
     await this.migrateDb()
     new SeedRunner(this.db).runAll(seeders)
+    // Seal legacy plaintext secret columns (DevHub hardening). Failure keeps
+    // values readable as plaintext; it must not block startup.
+    try {
+      const result = sealLegacyPlaintextSecrets(this.sqlite, application.getPath('app.database.file'), (target) =>
+        snapshotTo(this.sqlite, target)
+      )
+      if (result.sealed > 0) {
+        logger.info(`Sealed ${result.sealed} legacy plaintext secret value(s) with safeStorage`, {
+          backupPath: result.backupPath
+        })
+      } else if (result.skippedNoKeyStore) {
+        logger.warn('OS key store unavailable; stored secrets remain UNENCRYPTED on this machine')
+      }
+    } catch (error) {
+      logger.error('Failed to seal legacy plaintext secrets; values remain readable unencrypted', error as Error)
+    }
     try {
       this.sqlite.pragma('optimize = 0x10002')
     } catch (error) {

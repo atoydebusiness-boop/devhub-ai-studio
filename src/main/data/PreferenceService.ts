@@ -29,6 +29,12 @@ import { IpcChannel } from '@shared/IpcChannel'
 
 import { preferenceTable } from './db/schemas/preference'
 import { translateLanguageTable } from './db/schemas/translateLanguage'
+import { isEncryptedSecret, isSecretEncryptionAvailable } from './db/secretCodec'
+import {
+  decodePreferenceValueFromStorage,
+  encodePreferenceValueForStorage,
+  SECRET_PREFERENCE_KEYS
+} from './secretPreferences'
 import { getTranslateLanguagePreferenceRepairs } from './translateLanguagePreferences'
 
 const logger = loggerService.withContext('PreferenceService')
@@ -220,11 +226,31 @@ export class PreferenceService extends BaseService {
       const db = application.get('DbService').getDb()
       const results = await db.select().from(preferenceTable).where(eq(preferenceTable.scope, DefaultScope))
 
-      // Update cache with database values, keeping defaults for missing keys
+      // Update cache with database values, keeping defaults for missing keys.
+      // Secret keys are decoded here and legacy plaintext rows are rewritten
+      // sealed (idempotent migration; no value is changed).
       for (const result of results) {
         const key = result.key
         if (key in this.cache) {
-          this.cache[key] = result.value
+          const decoded = decodePreferenceValueFromStorage(
+            key,
+            result.value,
+            DefaultPreferences.default[key as PreferenceKeyType]
+          )
+          this.cache[key] = decoded
+          if (
+            SECRET_PREFERENCE_KEYS.has(key) &&
+            !isEncryptedSecret(result.value) &&
+            decoded !== null &&
+            decoded !== undefined &&
+            decoded !== '' &&
+            isSecretEncryptionAvailable()
+          ) {
+            db.update(preferenceTable)
+              .set({ value: encodePreferenceValueForStorage(key, decoded) })
+              .where(and(eq(preferenceTable.scope, DefaultScope), eq(preferenceTable.key, key)))
+              .run()
+          }
         }
       }
 
@@ -419,7 +445,7 @@ export class PreferenceService extends BaseService {
         .getDb()
         .update(preferenceTable)
         .set({
-          value: value
+          value: encodePreferenceValueForStorage(cacheKey, value)
         })
         .where(and(eq(preferenceTable.scope, DefaultScope), eq(preferenceTable.key, cacheKey)))
         .run()
@@ -549,7 +575,7 @@ export class PreferenceService extends BaseService {
           for (const [key, value] of Object.entries(actualUpdates)) {
             tx.update(preferenceTable)
               .set({
-                value
+                value: encodePreferenceValueForStorage(key, value)
               })
               .where(and(eq(preferenceTable.scope, DefaultScope), eq(preferenceTable.key, key)))
               .run()
