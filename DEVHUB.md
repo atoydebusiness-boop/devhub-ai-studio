@@ -15,11 +15,22 @@ seus autores; este produto não é endossado por eles.
   modelos são sincronizados de `GET /v1/models`. Os demais provedores (OpenAI, Anthropic,
   Gemini, DeepSeek, OpenRouter, Ollama etc.) continuam disponíveis com chave própria.
 - Português brasileiro (`pt-BR`) como idioma padrão, tema escuro preto + laranja.
-- Sem telemetria, sem anúncios oficiais, sem envio de diagnóstico e **sem atualização
-  automática a partir do upstream** nesta etapa: os serviços embutidos Cherry
-  (conta/cloud, modelo padrão forçado, catálogo remoto, feed de update) estão desligados
-  ou removidos do padrão. Nada é enviado a servidores da DevHub sem ação do usuário
+- Sem telemetria/Sentry, sem anúncios oficiais, sem envio de diagnóstico e **sem
+  atualização automática a partir do upstream**: conta/Cherry Cloud, CherryIN,
+  marketplace curado Cherry, relay oficial, catálogo remoto, feed de update e o
+  caminho de upgrade legado que baixava instaladores do upstream foram **removidos**.
+  Skills continuam via registries públicos (skills.sh, claude-plugins.dev, clawhub.ai),
+  assinaturas customizadas do usuário, GitHub e arquivos locais. Relay remoto só o
+  configurado pelo usuário. Nada é enviado a servidores da DevHub sem ação do usuário
   (as chamadas de modelo vão ao provedor que o usuário configurar).
+- **Segredos selados em repouso**: chaves de provedor, tokens OAuth/IAM, headers
+  customizados, segredos MCP, preferências secretas (WebDAV/S3/integrações), tokens de
+  canal de agente e segredos de plugin são gravados no SQLite cifrados com o cofre do
+  sistema operacional via Electron `safeStorage` (DPAPI no Windows, Keychain no macOS,
+  libsecret no Linux), com migração automática do texto puro antigo e snapshot de
+  backup antes da primeira escrita. Sem cofre disponível (ex.: Linux sem keyring), o
+  app avisa e grava como antes, sem fingir cifragem. Backup com segredos cifrados é
+  preso à conta/máquina: restaurar em outra perde os segredos (degradam para vazio).
 
 ## Como rodar e compilar
 
@@ -70,4 +81,3 @@ trabalho da DevHub). Para atualizar:
 - Repositório GitHub próprio e feed de atualização DevHub (hoje desligado).
 - Assinatura de código Windows e notarização macOS.
 - Revisão completa da tradução pt-BR (base inicial adaptada do pt-PT).
-- Remoção definitiva do código de conta/cloud Cherry (hoje só desligado do padrão).

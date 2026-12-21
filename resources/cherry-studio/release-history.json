@@ -1,6 +1,6 @@
 [
   {
     "version": "2.2.10",
-    "releaseNotes": "<!--LANG:en-->\nDevHub AI Studio 2.2.10-devhub.1\n\n- DevHub Brasil provider preconfigured.\n- Stored secrets sealed with the operating system key store where available.\n<!--LANG:pt-->\nDevHub AI Studio 2.2.10-devhub.1\n\n- Provedor DevHub Brasil pr\u00e9-configurado.\n- Segredos guardados selados com o cofre do sistema operacional quando dispon\u00edvel.\n<!--LANG:END-->"
+    "releaseNotes": "<!--LANG:en-->\nDevHub AI Studio 2.2.10-devhub.1\n\n- DevHub Brasil provider preconfigured; paste your dh_ key from the console.\n- Stored secrets sealed with the operating system key store where available.\n- Upstream account, marketplace and update services removed.\n<!--LANG:zh-CN-->\nDevHub AI Studio 2.2.10-devhub.1\n\n- Provedor DevHub Brasil pré-configurado; cole sua chave dh_ do console.\n- Segredos guardados selados com o cofre do sistema operacional quando disponível.\n- Serviços de conta, marketplace e atualização do upstream removidos.\n<!--LANG:END-->"
   }
 ]
