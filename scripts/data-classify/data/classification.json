@@ -986,7 +986,7 @@
         {
           "originalKey": "theme",
           "type": "PreferenceTypes.ThemeMode",
-          "defaultValue": "VALUE: PreferenceTypes.ThemeMode.system",
+          "defaultValue": "VALUE: PreferenceTypes.ThemeMode.dark",
           "status": "classified",
           "category": "preferences",
           "targetKey": "ui.theme_mode"
@@ -1001,7 +1001,7 @@
           "children": [
             {
               "category": "preferences",
-              "defaultValue": "#00b96b",
+              "defaultValue": "#f97316",
               "originalKey": "colorPrimary",
               "status": "classified",
               "targetKey": "ui.theme_user.color_primary",
@@ -1100,7 +1100,7 @@
         {
           "originalKey": "autoCheckUpdate",
           "type": "boolean",
-          "defaultValue": true,
+          "defaultValue": false,
           "status": "classified",
           "category": "preferences",
           "targetKey": "app.dist.auto_update.enabled"
@@ -1907,7 +1907,7 @@
         {
           "originalKey": "enableDataCollection",
           "type": "boolean",
-          "defaultValue": true,
+          "defaultValue": false,
           "status": "classified",
           "category": "preferences",
           "targetKey": "app.privacy.data_collection.enabled"
@@ -3182,7 +3182,7 @@
         {
           "originalKey": "Theme",
           "type": "PreferenceTypes.ThemeMode",
-          "defaultValue": "VALUE: PreferenceTypes.ThemeMode.system",
+          "defaultValue": "VALUE: PreferenceTypes.ThemeMode.dark",
           "status": "classified",
           "category": "preferences",
           "targetKey": "ui.theme_mode"

@@ -8002,5 +8002,6 @@
   "webview.tabs.empty": "Otwórz stronę internetową w tej rozmowie",
   "webview.tabs.label": "Karty przeglądarki",
   "webview.tabs.new": "Nowa karta",
-  "webview.tabs.view": "Pokaż"
+  "webview.tabs.view": "Pokaż",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

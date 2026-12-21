@@ -294,16 +294,16 @@
   --cs-black: oklch(0 0 0);
   --cs-white: oklch(1 0 0);
 
-  /* Brand (Cherry Studio 品牌专属色) */
-  --cs-brand-50: oklch(0.98 0.015 152);
-  --cs-brand-100: oklch(0.96 0.034 151);
-  --cs-brand-200: oklch(0.91 0.073 151);
-  --cs-brand-300: oklch(0.85 0.13 149);
-  --cs-brand-400: oklch(0.81 0.173 148);
-  --cs-brand-500: oklch(0.77 0.208 146);
-  --cs-brand-600: oklch(0.67 0.192 146);
-  --cs-brand-700: oklch(0.56 0.156 146);
-  --cs-brand-800: oklch(0.43 0.117 146);
-  --cs-brand-900: oklch(0.3 0.075 147);
-  --cs-brand-950: oklch(0.22 0.051 148);
+  /* Brand (DevHub Brasil — laranja sobre preto) */
+  --cs-brand-50: oklch(0.98 0.016 48);
+  --cs-brand-100: oklch(0.954 0.038 48);
+  --cs-brand-200: oklch(0.901 0.076 48);
+  --cs-brand-300: oklch(0.837 0.128 48);
+  --cs-brand-400: oklch(0.75 0.183 48);
+  --cs-brand-500: oklch(0.705 0.213 48);
+  --cs-brand-600: oklch(0.646 0.222 48);
+  --cs-brand-700: oklch(0.553 0.195 48);
+  --cs-brand-800: oklch(0.47 0.157 48);
+  --cs-brand-900: oklch(0.408 0.123 48);
+  --cs-brand-950: oklch(0.266 0.079 48);
 }

@@ -4206,11 +4206,11 @@
   "onboarding.toast.complete_failed": "Não foi possível concluir a configuração. Por favor, tente novamente.",
   "onboarding.toast.connected": "Conectado com sucesso ao CherryIN",
   "onboarding.welcome.login_cherry_cloud": "Iniciar sessão no Cherry Cloud",
-  "onboarding.welcome.login_cherryin": "Entrar com CherryIN",
+  "onboarding.welcome.login_cherryin": "Obter a minha chave DevHub",
   "onboarding.welcome.other_provider": "Escolher Outros Fornecedores",
   "onboarding.welcome.setup_hint": "Por favor, configure pelo menos um fornecedor para a melhor experiência",
   "onboarding.welcome.subtitle": "Ligue um fornecedor para ativar a sua estação de trabalho de IA tudo-em-um",
-  "onboarding.welcome.title": "Bem-vindo ao Cherry Studio",
+  "onboarding.welcome.title": "Bem-vindo ao DevHub AI Studio",
   "openclaw.error.select_provider_model": "Por favor, selecione primeiro um fornecedor e um modelo.",
   "openclaw.title": "OpenClaw",
   "ovms.action.install": "Instalar",
@@ -4996,7 +4996,7 @@
   "settings.about.contact.title": "Contato por e-mail",
   "settings.about.debug.open": "Abrir",
   "settings.about.debug.title": "Painel de Depuração",
-  "settings.about.description": "Estação de trabalho de IA tudo em um",
+  "settings.about.description": "Chat e agentes de IA no seu computador, com o passe DevHub Brasil ou as suas próprias chaves de API.",
   "settings.about.diagnostics.actions.cancel": "Cancelar",
   "settings.about.diagnostics.actions.close": "Fechar",
   "settings.about.diagnostics.actions.contact": "Contactar o suporte por e-mail",
@@ -7895,5 +7895,6 @@
   "webview.tabs.empty": "Abrir uma página Web nesta conversa",
   "webview.tabs.label": "Separadores do navegador",
   "webview.tabs.new": "Novo separador",
-  "webview.tabs.view": "Ver"
+  "webview.tabs.view": "Ver",
+  "settings.about.based_on": "Baseado no Cherry Studio, código aberto sob AGPL-3.0. Código-fonte e créditos: github.com/CherryHQ/cherry-studio"
 }

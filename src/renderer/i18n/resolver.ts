@@ -8,6 +8,7 @@ import 'dayjs/locale/ja'
 import 'dayjs/locale/ko'
 import 'dayjs/locale/pl'
 import 'dayjs/locale/pt'
+import 'dayjs/locale/pt-br'
 import 'dayjs/locale/ro'
 import 'dayjs/locale/ru'
 import 'dayjs/locale/th'
@@ -44,6 +45,7 @@ const localeLoaders = {
   'ko-KR': () => import('./locales/ko-kr.json'),
   'pl-PL': () => import('./locales/pl-pl.json'),
   'pt-PT': () => import('./locales/pt-pt.json'),
+  'pt-BR': () => import('./locales/pt-br.json'),
   'ro-RO': () => import('./locales/ro-ro.json'),
   'ru-RU': () => import('./locales/ru-ru.json'),
   'th-TH': () => import('./locales/th-th.json'),
@@ -52,7 +54,8 @@ const localeLoaders = {
 } satisfies Record<LanguageVarious, () => Promise<unknown>>
 
 export const getLanguage = async () => {
-  return (await preferenceService.get('app.language')) || navigator.language || defaultLanguage
+  // DevHub AI Studio: pt-BR é o padrão de fábrica; o usuário troca no onboarding/configurações.
+  return (await preferenceService.get('app.language')) || defaultLanguage
 }
 
 export const getLanguageCode = async () => {
@@ -75,6 +78,7 @@ const dayjsLocaleMap: Record<string, string> = {
   'it-IT': 'it',
   'pl-PL': 'pl',
   'pt-PT': 'pt',
+  'pt-BR': 'pt-br',
   'ro-RO': 'ro',
   'th-TH': 'th',
   'vi-VN': 'vi',

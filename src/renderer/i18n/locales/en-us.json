@@ -4206,11 +4206,11 @@
   "onboarding.toast.complete_failed": "Unable to complete setup. Please try again.",
   "onboarding.toast.connected": "Successfully connected to CherryIN",
   "onboarding.welcome.login_cherry_cloud": "Sign in to Cherry Cloud",
-  "onboarding.welcome.login_cherryin": "Connect CherryIN",
+  "onboarding.welcome.login_cherryin": "Get my DevHub key",
   "onboarding.welcome.other_provider": "Set up another provider",
   "onboarding.welcome.setup_hint": "You can change providers anytime in Settings",
   "onboarding.welcome.subtitle": "Connect a provider to unlock your All-in-One AI Workstation",
-  "onboarding.welcome.title": "Welcome to Cherry Studio",
+  "onboarding.welcome.title": "Welcome to DevHub AI Studio",
   "openclaw.error.select_provider_model": "Please select a provider and model first",
   "openclaw.title": "OpenClaw",
   "ovms.action.install": "Install",
@@ -4996,7 +4996,7 @@
   "settings.about.contact.title": "Contact",
   "settings.about.debug.open": "Open",
   "settings.about.debug.title": "Debug",
-  "settings.about.description": "All-in-one AI workstation",
+  "settings.about.description": "Chat and AI agents on your computer, with your DevHub Brasil pass or your own API keys.",
   "settings.about.diagnostics.actions.cancel": "Cancel",
   "settings.about.diagnostics.actions.close": "Close",
   "settings.about.diagnostics.actions.contact": "Email support",
@@ -7894,5 +7894,6 @@
   "webview.tabs.empty": "Open a web page in this conversation",
   "webview.tabs.label": "Browser tabs",
   "webview.tabs.new": "New tab",
-  "webview.tabs.view": "View"
+  "webview.tabs.view": "View",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

@@ -14,6 +14,7 @@ import itIT from './locales/it-it.json'
 import JaJP from './locales/ja-jp.json'
 import koKR from './locales/ko-kr.json'
 import plPL from './locales/pl-pl.json'
+import ptBR from './locales/pt-br.json'
 import ptPT from './locales/pt-pt.json'
 import roRO from './locales/ro-ro.json'
 import RuRu from './locales/ru-ru.json'
@@ -38,6 +39,7 @@ const locales = Object.fromEntries(
     ['fr-FR', frFR],
     ['pl-PL', plPL],
     ['pt-PT', ptPT],
+    ['pt-BR', ptBR],
     ['ro-RO', roRO],
     ['th-TH', ThTH],
     ['vi-VN', viVN],
@@ -73,7 +75,10 @@ export const getAppLanguage = (): LanguageVarious => {
     return language
   }
 
-  return resolveSystemLanguage(appLocale)
+  // DevHub AI Studio: pt-BR é o padrão de fábrica (appLocale só é usado se um dia
+  // voltarmos a seguir o idioma do sistema).
+  void appLocale
+  return defaultLanguage
 }
 
 /**

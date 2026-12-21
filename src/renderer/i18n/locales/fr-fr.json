@@ -7895,5 +7895,6 @@
   "webview.tabs.empty": "Ouvrir une page web dans cette conversation",
   "webview.tabs.label": "Onglets du navigateur",
   "webview.tabs.new": "Nouvel onglet",
-  "webview.tabs.view": "Afficher"
+  "webview.tabs.view": "Afficher",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

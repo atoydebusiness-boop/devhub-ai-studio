@@ -7894,5 +7894,6 @@
   "webview.tabs.empty": "เปิดหน้าเว็บในการสนทนานี้",
   "webview.tabs.label": "แท็บเบราว์เซอร์",
   "webview.tabs.new": "แท็บใหม่",
-  "webview.tabs.view": "ดู"
+  "webview.tabs.view": "ดู",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

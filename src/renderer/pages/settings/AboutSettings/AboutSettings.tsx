@@ -3,14 +3,12 @@ import { debounce } from 'es-toolkit/compat'
 import {
   ArrowUpRight,
   BookOpen,
-  Building2,
   ChevronRight,
   Github,
   Globe,
   type LucideIcon,
   MessageSquareText,
-  Rss,
-  Scale
+  Rss
 } from 'lucide-react'
 import type { FC } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
@@ -44,7 +42,6 @@ import { UpgradeReleaseNotes } from '@renderer/components/UpgradeReleaseNotes'
 import { useAppUpdateState } from '@renderer/hooks/useAppUpdateState'
 import { useOpenReleaseNotes } from '@renderer/hooks/useOpenReleaseNotes'
 import { useTheme } from '@renderer/hooks/useTheme'
-import i18n from '@renderer/i18n/resolver'
 import { ipcApi } from '@renderer/ipc'
 import { toast } from '@renderer/services/toast'
 import { openExternalWebsite } from '@renderer/services/website'
@@ -103,20 +100,6 @@ const AboutSettings: FC = () => {
 
   const onOpenWebsite = (url: string) => {
     void openExternalWebsite(url)
-  }
-
-  const showEnterprise = async () => {
-    onOpenWebsite(
-      i18n.language.startsWith('zh') ? 'https://enterprise.cherry-ai.com' : 'https://enterprise.cherryai.com/'
-    )
-  }
-
-  const showEditionsComparison = async () => {
-    onOpenWebsite(
-      i18n.language.startsWith('zh')
-        ? 'https://cherryai.com.cn/docs/zh-cn/contact-us/editions-comparison/'
-        : 'https://cherryai.com/docs/en/contact-us/editions-comparison/'
-    )
   }
 
   const currentChannelByVersion =
@@ -187,8 +170,7 @@ const AboutSettings: FC = () => {
   }, [])
 
   const onOpenDocs = () => {
-    const isChinese = i18n.language.startsWith('zh')
-    void openExternalWebsite(isChinese ? 'https://cherryai.com.cn/docs' : 'https://cherryai.com/docs')
+    void openExternalWebsite('https://devhubbrasil.com')
   }
 
   const testChannels = getAvailableTestChannels()
@@ -205,7 +187,7 @@ const AboutSettings: FC = () => {
                 variant="ghost"
                 size="icon"
                 aria-label={t('settings.about.repository')}
-                onClick={() => onOpenWebsite('https://github.com/CherryHQ/cherry-studio')}
+                onClick={() => onOpenWebsite('https://devhubbrasil.com')}
                 className="size-auto rounded-full p-0">
                 <LogoAvatar logo={AppLogo} size={APP_LOGO_SIZE} shape="circle" alt="" />
               </Button>
@@ -227,13 +209,13 @@ const AboutSettings: FC = () => {
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2">
-                <span className="text-lg leading-6 font-semibold text-foreground">Cherry Studio</span>
+                <span className="text-lg leading-6 font-semibold text-foreground">DevHub AI Studio</span>
                 {version && (
                   <Button
                     variant="ghost"
                     size="sm"
                     aria-label={`${t('settings.about.releases.title')} · v${version}`}
-                    onClick={() => onOpenWebsite('https://github.com/CherryHQ/cherry-studio/releases')}
+                    onClick={() => onOpenWebsite('https://devhubbrasil.com')}
                     className="min-h-8 px-1">
                     <Badge className="rounded-md bg-muted px-1.5 text-[11px] font-medium text-muted-foreground tabular-nums">
                       v{version}
@@ -242,6 +224,7 @@ const AboutSettings: FC = () => {
                 )}
               </div>
               <p className="text-sm text-muted-foreground">{t('settings.about.description')}</p>
+              <p className="text-xs text-muted-foreground">{t('settings.about.based_on')}</p>
             </div>
           </div>
         </SettingRow>
@@ -353,17 +336,13 @@ const AboutSettings: FC = () => {
         <AboutLinkRow
           icon={Globe}
           title={t('settings.about.website.title')}
-          onAction={() =>
-            onOpenWebsite(i18n.language.startsWith('zh') ? 'https://cherryai.com.cn' : 'https://cherryai.com')
-          }
+          onAction={() => onOpenWebsite('https://devhubbrasil.com')}
         />
         <AboutLinkRow
           icon={Github}
           title={t('settings.about.repository.title')}
           onAction={() => onOpenWebsite('https://github.com/CherryHQ/cherry-studio')}
         />
-        <AboutLinkRow icon={Building2} title={t('settings.about.enterprise.title')} onAction={showEnterprise} />
-        <AboutLinkRow icon={Scale} title={t('settings.about.editions.title')} onAction={showEditionsComparison} />
         <AboutActionRow
           icon={MessageSquareText}
           title={t('settings.about.feedback.title')}

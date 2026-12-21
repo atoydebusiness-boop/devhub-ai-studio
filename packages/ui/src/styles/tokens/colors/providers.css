@@ -101,7 +101,7 @@
   --cs-error: var(--cs-red-400);
 
   /* Background & Foreground */
-  --cs-background: oklch(0.209 0 0 / 0.55);
+  --cs-background: oklch(0.13 0 0 / 0.55);
   --cs-background-subtle: oklch(1 0 0 / 0.02);
   --cs-foreground: oklch(0.931 0 0);
   --cs-muted-foreground: oklch(0.708 0 0);
@@ -127,7 +127,7 @@
   --cs-ghost-active: oklch(1 0 0 / 0.15); /* Ghost Button Active */
 
   /* Sidebar */
-  --cs-sidebar: oklch(0.2393 0 0);
+  --cs-sidebar: oklch(0.16 0 0);
   --cs-sidebar-accent: oklch(0.269 0 0);
 
   /* Surface-paired foregrounds */

@@ -1,6 +1,6 @@
 import { defaultLanguage } from './languages'
 
-export function createNameComparator(locale = defaultLanguage, direction: 'asc' | 'desc' = 'asc') {
+export function createNameComparator(locale: string = defaultLanguage, direction: 'asc' | 'desc' = 'asc') {
   const collator = new Intl.Collator([locale, defaultLanguage], {
     usage: 'sort',
     numeric: true,

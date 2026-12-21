@@ -7894,5 +7894,6 @@
   "webview.tabs.empty": "この会話でウェブページを開く",
   "webview.tabs.label": "ブラウザーのタブ",
   "webview.tabs.new": "新しいタブ",
-  "webview.tabs.view": "表示"
+  "webview.tabs.view": "表示",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

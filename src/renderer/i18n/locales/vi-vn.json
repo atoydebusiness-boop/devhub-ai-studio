@@ -7894,5 +7894,6 @@
   "webview.tabs.empty": "Mở trang web trong cuộc trò chuyện này",
   "webview.tabs.label": "Thẻ trình duyệt",
   "webview.tabs.new": "Thẻ mới",
-  "webview.tabs.view": "Xem"
+  "webview.tabs.view": "Xem",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

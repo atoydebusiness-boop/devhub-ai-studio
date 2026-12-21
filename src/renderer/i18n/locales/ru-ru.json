@@ -8002,5 +8002,6 @@
   "webview.tabs.empty": "Откройте веб-страницу в этом разговоре",
   "webview.tabs.label": "Вкладки браузера",
   "webview.tabs.new": "Новая вкладка",
-  "webview.tabs.view": "Показать"
+  "webview.tabs.view": "Показать",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

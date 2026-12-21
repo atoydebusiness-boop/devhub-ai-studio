@@ -7894,5 +7894,6 @@
   "webview.tabs.empty": "Bu konuşmada bir web sayfası açın",
   "webview.tabs.label": "Tarayıcı sekmeleri",
   "webview.tabs.new": "Yeni sekme",
-  "webview.tabs.view": "Görüntüle"
+  "webview.tabs.view": "Görüntüle",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

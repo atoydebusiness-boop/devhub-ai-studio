@@ -142,6 +142,7 @@ export type LanguageVarious =
   | 'ko-KR'
   | 'pl-PL'
   | 'pt-PT'
+  | 'pt-BR'
   | 'ro-RO'
   | 'ru-RU'
   | 'th-TH'

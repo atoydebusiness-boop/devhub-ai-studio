@@ -16,15 +16,13 @@ export function HelpMenu({
   /** Runs the action once the whole account menu has closed and focus has settled. */
   runAfterClose: (action: () => void | Promise<void>, options?: { restoreFocus?: boolean }) => void
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLDivElement>(null)
   const { openSmartMiniApp } = useMiniAppPopup()
   const openReleaseNotes = useOpenReleaseNotes()
   const openDocs = () => {
-    const language = i18n.resolvedLanguage ?? i18n.language
-    const url =
-      language === 'zh-CN' || language === 'zh-TW' ? 'https://cherryai.com.cn/docs' : 'https://cherryai.com/docs'
+    const url = 'https://devhubbrasil.com'
     openSmartMiniApp({
       appId: 'cherrystudio-guide',
       name: t('help.guide'),

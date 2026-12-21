@@ -7900,5 +7900,6 @@
   "webview.tabs.empty": "Deschide o pagină web în această conversație",
   "webview.tabs.label": "Filele browserului",
   "webview.tabs.new": "Filă nouă",
-  "webview.tabs.view": "Afișează"
+  "webview.tabs.view": "Afișează",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

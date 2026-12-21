@@ -6,8 +6,8 @@ import { toast } from '@renderer/services/toast'
 import { openExternalWebsite } from '@renderer/services/website'
 
 const PRIVACY_POLICY_URLS = {
-  cn: 'https://cherryai.com.cn/legal/cherrystudio/privacy',
-  global: 'https://cherryai.com/legal/cherrystudio/privacy'
+  cn: 'https://devhubbrasil.com/privacidade',
+  global: 'https://devhubbrasil.com/privacidade'
 }
 
 export function PrivacyPolicyLink({ children, className }: { children: string; className: string }) {

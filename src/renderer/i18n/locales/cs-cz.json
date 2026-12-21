@@ -7900,5 +7900,6 @@
   "webview.tabs.empty": "Otevřete webovou stránku v této konverzaci",
   "webview.tabs.label": "Karty prohlížeče",
   "webview.tabs.new": "Nová karta",
-  "webview.tabs.view": "Zobrazit"
+  "webview.tabs.view": "Zobrazit",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

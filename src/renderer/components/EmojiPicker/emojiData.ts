@@ -44,6 +44,7 @@ const DATA_URL_MAP: Record<LanguageVarious, string> = {
   'ja-JP': dataJA,
   'ko-KR': dataKO,
   'pl-PL': dataPL,
+  'pt-BR': dataPT,
   'pt-PT': dataPT,
   'ro-RO': dataEN,
   'ru-RU': dataRU,

@@ -206,7 +206,7 @@ export class SubWindowService extends BaseService {
     const options: Partial<WindowOptions> = {
       title: title || 'Cherry Studio Tab',
       darkTheme: dark,
-      ...(!isMac && { backgroundColor: dark ? '#181818' : '#FFFFFF' }),
+      ...(!isMac && { backgroundColor: dark ? '#0a0a0a' : '#FFFFFF' }),
       ...(isLinux && { icon: linuxIcon }),
       ...(hasPosition && { x, y }),
       webPreferences: { zoomFactor }

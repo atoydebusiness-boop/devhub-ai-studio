@@ -7894,5 +7894,6 @@
   "webview.tabs.empty": "在目前對話中開啟網頁",
   "webview.tabs.label": "瀏覽器分頁",
   "webview.tabs.new": "新增分頁",
-  "webview.tabs.view": "檢視"
+  "webview.tabs.view": "檢視",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

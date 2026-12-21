@@ -7894,5 +7894,6 @@
   "webview.tabs.empty": "Ανοίξτε μια ιστοσελίδα σε αυτή τη συνομιλία",
   "webview.tabs.label": "Καρτέλες προγράμματος περιήγησης",
   "webview.tabs.new": "Νέα καρτέλα",
-  "webview.tabs.view": "Προβολή"
+  "webview.tabs.view": "Προβολή",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

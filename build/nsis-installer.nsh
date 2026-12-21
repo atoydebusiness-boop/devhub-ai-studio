@@ -110,10 +110,10 @@
   ; Check architecture compatibility first
   Call checkArchitectureCompatibility
   ${If} $0 != "1"
-    StrCpy $4 "https://cherryai.com/"
+    StrCpy $4 "https://devhubbrasil.com/"
     ${If} $LANGUAGE == ${LANG_SIMPCHINESE}
     ${OrIf} $LANGUAGE == ${LANG_TRADCHINESE}
-      StrCpy $4 "https://cherryai.com.cn/"
+      StrCpy $4 "https://devhubbrasil.com/"
     ${EndIf}
     MessageBox MB_ICONEXCLAMATION "\
       Architecture Mismatch$\r$\n$\r$\n\

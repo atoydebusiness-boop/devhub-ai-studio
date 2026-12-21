@@ -22,8 +22,8 @@ import { openRoute } from '@renderer/services/mainWindowNavigation'
 import { toast } from '@renderer/services/toast'
 import { openExternalWebsite } from '@renderer/services/website'
 
-export const FEEDBACK_GITHUB_URL = 'https://github.com/CherryHQ/cherry-studio/issues/new/choose'
-const FEEDBACK_EMAIL = 'support@cherry-ai.com'
+export const FEEDBACK_GITHUB_URL = 'https://devhubbrasil.com'
+const FEEDBACK_EMAIL = 'contato@devhubbrasil.com'
 
 const logger = loggerService.withContext('FeedbackDialog')
 
@@ -99,7 +99,7 @@ export function FeedbackDialog({ open, onOpenChange, settingsLayout }: FeedbackD
   const openEmailFeedback = async () => {
     const { version } = await ipcApi.request('app.get_info')
     const platform = window.electron.process.platform
-    const url = `mailto:${FEEDBACK_EMAIL}?subject=Cherry Studio Feedback&body=%0A%0AVersion: ${version} | Platform: ${platform}`
+    const url = `mailto:${FEEDBACK_EMAIL}?subject=DevHub AI Studio Feedback&body=%0A%0AVersion: ${version} | Platform: ${platform}`
     await openExternalWebsite(url)
   }
 

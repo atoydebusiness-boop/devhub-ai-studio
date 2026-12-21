@@ -7894,5 +7894,6 @@
   "webview.tabs.empty": "Eine Webseite in dieser Unterhaltung öffnen",
   "webview.tabs.label": "Browser-Tabs",
   "webview.tabs.new": "Neuer Tab",
-  "webview.tabs.view": "Anzeigen"
+  "webview.tabs.view": "Anzeigen",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

@@ -7895,5 +7895,6 @@
   "webview.tabs.empty": "Abre una página web en esta conversación",
   "webview.tabs.label": "Pestañas del navegador",
   "webview.tabs.new": "Nueva pestaña",
-  "webview.tabs.view": "Ver"
+  "webview.tabs.view": "Ver",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }

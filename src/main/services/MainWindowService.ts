@@ -245,7 +245,7 @@ export class MainWindowService extends BaseService {
     const windowsBackgroundMaterial = getWindowsBackgroundMaterial()
     let mainWindowBackgroundColor: string | undefined
     if (!isMac && !windowsBackgroundMaterial) {
-      mainWindowBackgroundColor = nativeTheme.shouldUseDarkColors ? '#181818' : '#FFFFFF'
+      mainWindowBackgroundColor = nativeTheme.shouldUseDarkColors ? '#0a0a0a' : '#FFFFFF'
     }
 
     // onWindowCreatedByType fires synchronously during open() on fresh-create,

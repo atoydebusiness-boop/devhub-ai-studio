@@ -7894,5 +7894,6 @@
   "webview.tabs.empty": "在当前会话中打开网页",
   "webview.tabs.label": "浏览器标签页",
   "webview.tabs.new": "新建标签页",
-  "webview.tabs.view": "查看"
+  "webview.tabs.view": "查看",
+  "settings.about.based_on": "Based on Cherry Studio, open source under AGPL-3.0. Source code and credits: github.com/CherryHQ/cherry-studio"
 }
