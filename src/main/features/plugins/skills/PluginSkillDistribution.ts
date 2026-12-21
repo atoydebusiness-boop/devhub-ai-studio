@@ -24,11 +24,6 @@ import type {
 } from '@shared/types/skill'
 import type { MarketplaceInstallResult, MarketplaceSkillDetail } from '@shared/types/skillMarketplace'
 import {
-  CHERRY_SKILL_MARKETPLACE_URL,
-  marketplaceSkillNamespace,
-  marketplaceSkillSource
-} from '@shared/utils/cherrySkillMarketplace'
-import {
   hasSkillRemoteUpdateProvenance,
   parseGithubSkillUrl,
   parseSkillSourceUrl
@@ -44,12 +39,6 @@ import {
 import type { PluginManagerService } from '../PluginManagerService'
 import type { PluginSkillProjectionOverride } from '../projection/skillProjector'
 import {
-  downloadMarketplaceSkill,
-  downloadSkillPackage,
-  getMarketplaceSkill,
-  type MarketplacePackagePreview
-} from './cherrySkillMarketplace'
-import {
   assertSkillDirectoryWithinLimits,
   createTempDir,
   extractZip,
@@ -57,6 +46,7 @@ import {
   safeRemoveDirectory,
   validateZipFile
 } from './skillInstallArchive'
+import { downloadSkillPackage } from './skillPackageDownload'
 import { type FetchedSkill, fetchRemoteSkill } from './skillRemoteSource'
 
 const logger = loggerService.withContext('PluginSkillDistribution')
@@ -477,61 +467,6 @@ async function installCollectionPackage(params: {
     return result
   } finally {
     await safeRemoveDirectory(stagingRoot)
-  }
-}
-
-export async function installMarketplaceSkill(
-  manager: PluginManagerService,
-  id: string,
-  memberPaths?: string[],
-  preview?: MarketplacePackagePreview
-): Promise<MarketplaceInstallResult> {
-  const skill = await getMarketplaceSkill(id)
-  const namespace = marketplaceSkillNamespace(id)
-  const downloaded = await (preview?.take(skill) ?? downloadMarketplaceSkill(skill))
-  const displayName = skill.name.en || id
-  const pluginId = deriveDeterministicPluginId('cherryin', id, displayName)
-
-  try {
-    const selection = memberPaths && new Set(memberPaths)
-    const manifest = downloaded.directories.map(({ path, name, description }) => ({ path, name, description }))
-    if (
-      selection &&
-      (!selection.size ||
-        selection.size !== memberPaths?.length ||
-        manifest.filter((m) => selection.has(m.path)).length !== selection.size)
-    )
-      throw new Error('Invalid marketplace member selection')
-    const existing = await skillService.list()
-    const members: CollectionInstallMember[] = downloaded.directories.map((dir) => {
-      const sourceUrl = marketplaceSkillSource(id, dir.path)
-      const matched = existing.find(
-        (entry) =>
-          (entry.source === 'marketplace' || Boolean(entry.sourcePluginId)) &&
-          entry.namespace === namespace &&
-          entry.sourceUrl === sourceUrl
-      )
-      return {
-        path: dir.path,
-        name: dir.name,
-        skillDir: dir.skillDir,
-        sourceUrl,
-        namespace,
-        existing: matched
-      }
-    })
-
-    // A plugin upgrade replaces its package, so previously installed members must be staged too.
-    const result = await installCollectionPackage({
-      manager,
-      pluginId,
-      displayName,
-      packageSourceUrl: `${CHERRY_SKILL_MARKETPLACE_URL}/api/skills/${encodeURIComponent(id)}`,
-      members: selection ? members.filter((m) => m.existing || selection.has(m.path)) : members
-    })
-    return { ...result, members: manifest }
-  } finally {
-    await safeRemoveDirectory(downloaded.tempDir)
   }
 }
 

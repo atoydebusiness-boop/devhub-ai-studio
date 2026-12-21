@@ -344,19 +344,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.0044
+          "perMillionTokens": 0.01
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.0275
+          "perMillionTokens": 0.0625
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.022
+          "perMillionTokens": 0.05
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.216
+          "perMillionTokens": 0.4
         }
       },
       "reasoning": {
@@ -1025,11 +1025,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.345
+          "perMillionTokens": 1.6
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.377
+          "perMillionTokens": 6.4
         }
       }
     },
@@ -1083,17 +1083,17 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 8192,
       "metadata": {},
-      "name": "Qwen MT Plus",
+      "name": "Qwen-MT Plus",
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.259
+          "perMillionTokens": 2.46
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.775
+          "perMillionTokens": 7.37
         }
       }
     },
@@ -1139,19 +1139,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.023
+          "perMillionTokens": 0.08
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.144
+          "perMillionTokens": 0.5
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.115
+          "perMillionTokens": 0.4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.287
+          "perMillionTokens": 1.2
         }
       },
       "reasoning": {
@@ -1186,7 +1186,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.023
+          "perMillionTokens": 0.1
         },
         "cacheWrite": {
           "currency": "USD",
@@ -1194,11 +1194,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.115
+          "perMillionTokens": 0.5
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.287
+          "perMillionTokens": 1.4
         }
       }
     },
@@ -1303,11 +1303,11 @@
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.043
+          "perMillionTokens": 0.07
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.072
+          "perMillionTokens": 0.16
         }
       }
     },
@@ -1601,11 +1601,11 @@
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.119773
+          "perMillionTokens": 0.4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.958184
+          "perMillionTokens": 3.2
         }
       },
       "reasoning": {
@@ -1648,11 +1648,11 @@
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.08983
+          "perMillionTokens": 0.3
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.718638
+          "perMillionTokens": 2.4
         }
       },
       "reasoning": {
@@ -1695,11 +1695,11 @@
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.059887
+          "perMillionTokens": 0.25
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.479092
+          "perMillionTokens": 2
         }
       },
       "reasoning": {
@@ -1742,11 +1742,11 @@
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.172
+          "perMillionTokens": 0.6
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.032
+          "perMillionTokens": 3.6
         }
       },
       "reasoning": {
@@ -1807,11 +1807,11 @@
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.08499999999999999
+          "perMillionTokens": 0.07300000000000001
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.125
+          "perMillionTokens": 0.108
         }
       },
       "reasoning": {
@@ -1847,7 +1847,7 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 65536,
       "metadata": {},
-      "name": "Qwen 3.5 Flash",
+      "name": "Qwen3.5 Flash",
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
       "pricing": {
@@ -1948,11 +1948,11 @@
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.32931
+          "perMillionTokens": 0.4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.99083
+          "perMillionTokens": 2.2
         }
       }
     },
@@ -1978,11 +1978,11 @@
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 1.047805
+          "perMillionTokens": 1.4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 5.987459
+          "perMillionTokens": 8.3
         }
       }
     },
@@ -2001,7 +2001,7 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 65536,
       "metadata": {},
-      "name": "Qwen 3.5 Plus",
+      "name": "Qwen3.5 Plus",
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
       "pricing": {
@@ -2096,7 +2096,7 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 65536,
       "metadata": {},
-      "name": "Qwen 3.6 27B",
+      "name": "Qwen3.6 27B",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
@@ -2143,7 +2143,7 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 65536,
       "metadata": {},
-      "name": "Qwen 3.6 35B A3B",
+      "name": "Qwen3.6 35B-A3B",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
@@ -2196,19 +2196,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.0165
+          "perMillionTokens": 0.025
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.20625
+          "perMillionTokens": 0.3125
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.165
+          "perMillionTokens": 0.25
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.99
+          "perMillionTokens": 1.5
         }
       },
       "reasoning": {
@@ -2291,7 +2291,7 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 65536,
       "metadata": {},
-      "name": "Qwen 3.6 Plus",
+      "name": "Qwen3.6 Plus",
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
       "pricing": {
@@ -2349,7 +2349,7 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "Qwen 3.7 Flash",
+      "name": "Qwen3.7 Flash",
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
       "pricing": {
@@ -2359,7 +2359,7 @@
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.038
+          "perMillionTokens": 0.0375
         },
         "input": {
           "currency": "USD",
@@ -2400,7 +2400,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "Qwen 3.7 Max",
+      "name": "Qwen3.7 Max",
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
       "pricing": {
@@ -2458,25 +2458,25 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "Qwen 3.7 Plus",
+      "name": "Qwen3.7 Plus",
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.08
+          "perMillionTokens": 0.056
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.5
+          "perMillionTokens": 0.344
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.4
+          "perMillionTokens": 0.276
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.6
+          "perMillionTokens": 1.101
         }
       },
       "reasoning": {
@@ -2613,19 +2613,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.016
+          "perMillionTokens": 0.014
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.2
+          "perMillionTokens": 0.177
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.15
+          "perMillionTokens": 0.113
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.47
+          "perMillionTokens": 0.382
         }
       },
       "reasoning": {
@@ -2824,7 +2824,7 @@
       "inputModalities": ["text", "image", "audio", "video"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "Qwen 3.8 Omni Flash",
+      "name": "Qwen3.8 Omni Flash",
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
       "pricing": {
@@ -2940,7 +2940,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "Qwen 3 Coder 30B A3B Instruct",
+      "name": "Qwen3-Coder 30B-A3B Instruct",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "alibaba",
@@ -3035,19 +3035,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.0288
+          "perMillionTokens": 0.06
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.18
+          "perMillionTokens": 0.375
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.144
+          "perMillionTokens": 0.3
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.574
+          "perMillionTokens": 1.5
         }
       }
     },
@@ -3271,11 +3271,11 @@
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.258
+          "perMillionTokens": 0.43
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.989
+          "perMillionTokens": 1.66
         }
       },
       "reasoning": {
@@ -3590,19 +3590,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.028671
+          "perMillionTokens": 0.04
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.179191
+          "perMillionTokens": 0.25
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.143353
+          "perMillionTokens": 0.2
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.433525
+          "perMillionTokens": 1.6
         }
       },
       "reasoning": {
@@ -3649,15 +3649,15 @@
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.074923
+          "perMillionTokens": 0.075
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.06
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.36
         }
       }
     },
@@ -3959,7 +3959,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "Ergo 1.0",
+      "name": "Ergo 1.0 (Global)",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "amazon",
@@ -3990,38 +3990,38 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 65535,
       "metadata": {},
-      "name": "Nova 2 Lite",
+      "name": "Nova 2 Lite (JP)",
       "outputModalities": ["text"],
       "ownedBy": "amazon",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.0825
+          "perMillionTokens": 0.099
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.396
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.33
+          "perMillionTokens": 0.396
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 2.75
+          "perMillionTokens": 3.311
         }
       },
       "reasoning": {
         "controls": [
           {
             "kind": "effort",
-            "values": ["low", "medium"]
+            "values": ["low", "medium", "high"]
           },
           {
             "kind": "toggle"
           }
         ],
-        "supportedEfforts": ["low", "medium", "none"]
+        "supportedEfforts": ["low", "medium", "high", "none"]
       }
     },
     {
@@ -4052,25 +4052,25 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 10000,
       "metadata": {},
-      "name": "Nova Lite",
+      "name": "Nova Lite (CA)",
       "outputModalities": ["text"],
       "ownedBy": "amazon",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.015
+          "perMillionTokens": 0.016
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.064
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.06
+          "perMillionTokens": 0.064
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.24
+          "perMillionTokens": 0.256
         }
       }
     },
@@ -4102,25 +4102,25 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 10000,
       "metadata": {},
-      "name": "Nova Micro",
+      "name": "Nova Micro (EU)",
       "outputModalities": ["text"],
       "ownedBy": "amazon",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.0087
+          "perMillionTokens": 0.01
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.04
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.035
+          "perMillionTokens": 0.04
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.14
+          "perMillionTokens": 0.16
         }
       }
     },
@@ -4162,7 +4162,7 @@
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.92
+          "perMillionTokens": 0
         },
         "input": {
           "currency": "USD",
@@ -4284,19 +4284,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 1
+          "perMillionTokens": 1.1
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 12.5
+          "perMillionTokens": 13.75
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 10
+          "perMillionTokens": 11
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 50
+          "perMillionTokens": 55
         }
       },
       "reasoning": {
@@ -4318,7 +4318,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "Claude Fable 5.1",
+      "name": "Claude Fable 5.1 (Global)",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
@@ -4380,19 +4380,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.2
+          "perMillionTokens": 0.22
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 10
+          "perMillionTokens": 11
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 8
+          "perMillionTokens": 8.8
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 40
+          "perMillionTokens": 44
         }
       },
       "reasoning": {
@@ -4486,25 +4486,25 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 64000,
       "metadata": {},
-      "name": "Claude Haiku 4.5 (latest)",
+      "name": "Claude Haiku 4.5",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.1
+          "perMillionTokens": 0.11
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 1.25
+          "perMillionTokens": 1.375
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 1
+          "perMillionTokens": 1.1
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 5
+          "perMillionTokens": 5.5
         }
       },
       "reasoning": {
@@ -4709,7 +4709,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 32000,
       "metadata": {},
-      "name": "Claude Opus 4.1 (US)",
+      "name": "Claude Opus 4.1",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
@@ -4763,19 +4763,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.5
+          "perMillionTokens": 0.55
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 6.25
+          "perMillionTokens": 6.875
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 5
+          "perMillionTokens": 5.5
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 25
+          "perMillionTokens": 27.5
         }
       },
       "reasoning": {
@@ -4834,7 +4834,7 @@
         "controls": [
           {
             "kind": "effort",
-            "values": ["low", "medium", "high", "max"]
+            "values": ["none", "low", "medium", "high", "max"]
           },
           {
             "kind": "toggle"
@@ -4845,7 +4845,7 @@
             "min": 1024
           }
         ],
-        "supportedEfforts": ["low", "medium", "high", "max", "none"],
+        "supportedEfforts": ["none", "low", "medium", "high", "max"],
         "thinkingTokenLimits": {
           "max": 128000,
           "min": 1024
@@ -4861,7 +4861,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "Claude Opus 4.6",
+      "name": "Claude Opus 4.6 (US)",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
@@ -4913,25 +4913,25 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "Claude Opus 4.7",
+      "name": "Claude Opus 4.7 (AU)",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.5
+          "perMillionTokens": 0.55
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 6.25
+          "perMillionTokens": 6.875
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 5
+          "perMillionTokens": 5.5
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 25
+          "perMillionTokens": 27.5
         }
       },
       "reasoning": {
@@ -4965,25 +4965,25 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "Claude Opus 4.8",
+      "name": "Claude Opus 4.8 (US)",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.5
+          "perMillionTokens": 0.55
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 6.25
+          "perMillionTokens": 6.875
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 5
+          "perMillionTokens": 5.5
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 25
+          "perMillionTokens": 27.5
         }
       },
       "reasoning": {
@@ -5048,25 +5048,25 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "Claude Opus 5",
+      "name": "Claude Opus 5 (AU)",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.5
+          "perMillionTokens": 0.55
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 6.25
+          "perMillionTokens": 6.875
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 5
+          "perMillionTokens": 5.5
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 25
+          "perMillionTokens": 27.5
         }
       },
       "reasoning": {
@@ -5182,6 +5182,46 @@
       }
     },
     {
+      "capabilities": ["function-call", "reasoning", "image-recognition", "structured-output", "file-input"],
+      "contextWindow": 1000000,
+      "family": "claude-opus",
+      "id": "claude-opus-5-6",
+      "inputModalities": ["text", "image"],
+      "maxOutputTokens": 128000,
+      "metadata": {},
+      "name": "Claude Opus 5.6",
+      "outputModalities": ["text"],
+      "ownedBy": "anthropic",
+      "pricing": {
+        "cacheRead": {
+          "currency": "USD",
+          "perMillionTokens": 0.2
+        },
+        "cacheWrite": {
+          "currency": "USD",
+          "perMillionTokens": 5
+        },
+        "input": {
+          "currency": "USD",
+          "perMillionTokens": 4
+        },
+        "output": {
+          "currency": "USD",
+          "perMillionTokens": 20
+        }
+      },
+      "reasoning": {
+        "controls": [
+          {
+            "kind": "effort",
+            "values": ["low", "medium", "high", "xhigh", "max"]
+          }
+        ],
+        "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+        "wireDialect": "effort"
+      }
+    },
+    {
       "capabilities": ["function-call", "reasoning", "image-recognition", "file-input"],
       "contextWindow": 1000000,
       "family": "claude-opus",
@@ -5255,54 +5295,6 @@
       }
     },
     {
-      "capabilities": ["function-call", "reasoning", "image-recognition", "file-input"],
-      "contextWindow": 200000,
-      "family": "claude-sonnet",
-      "id": "claude-sonnet-4",
-      "inputModalities": ["text", "image"],
-      "maxOutputTokens": 64000,
-      "metadata": {},
-      "name": "Claude Sonnet 4",
-      "outputModalities": ["text"],
-      "ownedBy": "anthropic",
-      "pricing": {
-        "cacheRead": {
-          "currency": "USD",
-          "perMillionTokens": 0.3
-        },
-        "cacheWrite": {
-          "currency": "USD",
-          "perMillionTokens": 3.75
-        },
-        "input": {
-          "currency": "USD",
-          "perMillionTokens": 3
-        },
-        "output": {
-          "currency": "USD",
-          "perMillionTokens": 15
-        }
-      },
-      "reasoning": {
-        "controls": [
-          {
-            "kind": "budget",
-            "max": 64000,
-            "min": 1024
-          },
-          {
-            "kind": "toggle"
-          }
-        ],
-        "supportedEfforts": ["none", "auto"],
-        "thinkingTokenLimits": {
-          "max": 64000,
-          "min": 1024
-        },
-        "wireDialect": "budget"
-      }
-    },
-    {
       "capabilities": ["function-call", "reasoning", "image-recognition", "structured-output", "file-input"],
       "contextWindow": 1000000,
       "family": "claude-sonnet",
@@ -5310,25 +5302,25 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 64000,
       "metadata": {},
-      "name": "Claude Sonnet 4.5",
+      "name": "Claude Sonnet 4.5 (AU)",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.3
+          "perMillionTokens": 0.33
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 3.75
+          "perMillionTokens": 4.125
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 3
+          "perMillionTokens": 3.3
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 15
+          "perMillionTokens": 16.5
         }
       },
       "reasoning": {
@@ -5358,25 +5350,25 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "Claude Sonnet 4.6",
+      "name": "Claude Sonnet 4.6 (JP)",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.3
+          "perMillionTokens": 0.33
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 3.75
+          "perMillionTokens": 4.125
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 3
+          "perMillionTokens": 3.3
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 15
+          "perMillionTokens": 16.5
         }
       },
       "reasoning": {
@@ -5410,25 +5402,25 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "Claude Sonnet 5",
+      "name": "Claude Sonnet 5 (US)",
       "outputModalities": ["text"],
       "ownedBy": "anthropic",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.2
+          "perMillionTokens": 0.22
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 2.5
+          "perMillionTokens": 2.75
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 2
+          "perMillionTokens": 2.2
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 10
+          "perMillionTokens": 11
         }
       },
       "reasoning": {
@@ -5504,6 +5496,46 @@
         "defaultEffort": "high",
         "supportedEfforts": ["low", "medium", "high", "xhigh", "max", "none"],
         "wireDialect": "adaptive-between-tools"
+      }
+    },
+    {
+      "capabilities": ["function-call", "reasoning", "image-recognition", "structured-output", "file-input"],
+      "contextWindow": 1000000,
+      "family": "claude-sonnet",
+      "id": "claude-sonnet-5-6",
+      "inputModalities": ["text", "image"],
+      "maxOutputTokens": 128000,
+      "metadata": {},
+      "name": "Claude Sonnet 5.6",
+      "outputModalities": ["text"],
+      "ownedBy": "anthropic",
+      "pricing": {
+        "cacheRead": {
+          "currency": "USD",
+          "perMillionTokens": 0.1
+        },
+        "cacheWrite": {
+          "currency": "USD",
+          "perMillionTokens": 2.5
+        },
+        "input": {
+          "currency": "USD",
+          "perMillionTokens": 2
+        },
+        "output": {
+          "currency": "USD",
+          "perMillionTokens": 10
+        }
+      },
+      "reasoning": {
+        "controls": [
+          {
+            "kind": "effort",
+            "values": ["low", "medium", "high", "xhigh", "max"]
+          }
+        ],
+        "supportedEfforts": ["low", "medium", "high", "xhigh", "max"],
+        "wireDialect": "effort"
       }
     },
     {
@@ -5876,15 +5908,15 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.0042
+          "perMillionTokens": 0.015
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.021
+          "perMillionTokens": 0.075
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.063
+          "perMillionTokens": 0.224
         }
       },
       "reasoning": {
@@ -5995,7 +6027,7 @@
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.22
+          "perMillionTokens": 0.224
         }
       },
       "reasoning": {
@@ -6160,7 +6192,7 @@
       "id": "flux-2-klein-4b",
       "inputModalities": ["text", "image"],
       "metadata": {},
-      "name": "FLUX.2 Klein 4B",
+      "name": "FLUX.2 [klein] 4B",
       "openWeights": true,
       "outputModalities": ["image"],
       "ownedBy": "black-forest-labs",
@@ -8757,7 +8789,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 65536,
       "metadata": {},
-      "name": "DeepSeek V3.2",
+      "name": "DeepSeek V3.2 Thinking",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "deepseek",
@@ -8992,6 +9024,41 @@
           }
         ],
         "supportedEfforts": ["none", "low", "high", "max"]
+      }
+    },
+    {
+      "capabilities": ["function-call", "reasoning", "image-recognition", "file-input"],
+      "contextWindow": 1048576,
+      "family": "deepseek",
+      "id": "deepseek-v4-1-flash-1214-ultrafast",
+      "inputModalities": ["text", "image"],
+      "maxOutputTokens": 1048576,
+      "metadata": {},
+      "name": "DeepSeek V4.1 Flash 1214 Ultrafast",
+      "outputModalities": ["text"],
+      "ownedBy": "deepseek",
+      "pricing": {
+        "cacheRead": {
+          "currency": "USD",
+          "perMillionTokens": 0.0075
+        },
+        "input": {
+          "currency": "USD",
+          "perMillionTokens": 0.375
+        },
+        "output": {
+          "currency": "USD",
+          "perMillionTokens": 1.5
+        }
+      },
+      "reasoning": {
+        "controls": [
+          {
+            "kind": "effort",
+            "values": ["none", "low", "medium", "high", "max"]
+          }
+        ],
+        "supportedEfforts": ["none", "low", "medium", "high", "max"]
       }
     },
     {
@@ -13852,7 +13919,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 4096,
       "metadata": {},
-      "name": "Llama 3.3 70B Instruct (US)",
+      "name": "Llama 3.3 70B Instruct",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "meta",
@@ -13898,7 +13965,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 8192,
       "metadata": {},
-      "name": "Llama 4 Scout 17B Instruct (US)",
+      "name": "Llama 4 Scout 17B Instruct",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "meta",
@@ -14476,11 +14543,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.3
+          "perMillionTokens": 0.3137
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.2
+          "perMillionTokens": 1.2549
         }
       }
     },
@@ -14492,26 +14559,26 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "MiniMax M2.1",
+      "name": "MiniMax-M2.1",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "minimax",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.15
+          "perMillionTokens": 0.0314
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.375
+          "perMillionTokens": 0.3922
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.3
+          "perMillionTokens": 0.3137
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.2
+          "perMillionTokens": 1.2549
         }
       }
     },
@@ -14523,26 +14590,26 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "MiniMax M2.5",
+      "name": "MiniMax-M2.5",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "minimax",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.03
+          "perMillionTokens": 0.0314
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.375
+          "perMillionTokens": 0.3922
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.3
+          "perMillionTokens": 0.3137
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.2
+          "perMillionTokens": 1.2549
         }
       }
     },
@@ -14561,19 +14628,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.03
+          "perMillionTokens": 0.0314
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.375
+          "perMillionTokens": 0.3922
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.6
+          "perMillionTokens": 0.6275
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 2.4
+          "perMillionTokens": 2.5098
         }
       }
     },
@@ -14592,19 +14659,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.06
+          "perMillionTokens": 0.0627
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.375
+          "perMillionTokens": 0.3922
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.3
+          "perMillionTokens": 0.3137
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.2
+          "perMillionTokens": 1.2549
         }
       }
     },
@@ -14623,19 +14690,19 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.06
+          "perMillionTokens": 0.0627
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 0.375
+          "perMillionTokens": 0.3922
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.6
+          "perMillionTokens": 0.6275
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 2.4
+          "perMillionTokens": 2.5098
         }
       }
     },
@@ -14654,7 +14721,7 @@
       "inputModalities": ["text", "image", "video"],
       "maxOutputTokens": 524288,
       "metadata": {},
-      "name": "MiniMax M3",
+      "name": "MiniMax-M3",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "minimax",
@@ -14677,15 +14744,15 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.06
+          "perMillionTokens": 0.0627
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.3
+          "perMillionTokens": 0.3137
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.2
+          "perMillionTokens": 1.2549
         }
       },
       "reasoning": {
@@ -14728,15 +14795,15 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.015
+          "perMillionTokens": 0.0149
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.1494
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.5976
         }
       },
       "reasoning": {
@@ -14765,15 +14832,15 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.05
+          "perMillionTokens": 0.0449
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.8
+          "perMillionTokens": 0.7491
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 3.1
+          "perMillionTokens": 2.9963
         }
       },
       "reasoning": {
@@ -14802,15 +14869,15 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.1
+          "perMillionTokens": 0.0899
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 1.6
+          "perMillionTokens": 1.4981
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 6.2
+          "perMillionTokens": 5.9925
         }
       },
       "reasoning": {
@@ -15829,7 +15896,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 8192,
       "metadata": {},
-      "name": "Pixtral Large (25.02) (US)",
+      "name": "Pixtral Large (25.02)",
       "outputModalities": ["text"],
       "ownedBy": "mistral",
       "pricing": {
@@ -16334,7 +16401,7 @@
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 2.9879
+          "perMillionTokens": 3
         },
         "input": {
           "currency": "USD",
@@ -16366,26 +16433,26 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 1048576,
       "metadata": {},
-      "name": "Kimi K3.1 Pro Highspeed (US)",
+      "name": "Kimi K3.1 Pro Highspeed (Global)",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "moonshot",
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.22
+          "perMillionTokens": 0.2
         },
         "cacheWrite": {
           "currency": "USD",
-          "perMillionTokens": 5.5
+          "perMillionTokens": 5
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 4.4
+          "perMillionTokens": 4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 22
+          "perMillionTokens": 20
         }
       },
       "reasoning": {
@@ -16529,15 +16596,15 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.194631
+          "perMillionTokens": 0.2
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 3.892624
+          "perMillionTokens": 4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 20.361418
+          "perMillionTokens": 20
         }
       },
       "reasoning": {
@@ -17069,7 +17136,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 65536,
       "metadata": {},
-      "name": "Nemotron 3 Ultra 550B A55B",
+      "name": "Nemotron 3 Ultra",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "nvidia",
@@ -17080,21 +17147,21 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.6
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 2.4
         }
       },
       "reasoning": {
         "controls": [
           {
             "kind": "effort",
-            "values": ["none", "medium", "high"]
+            "values": ["none", "low", "medium", "high"]
           }
         ],
-        "supportedEfforts": ["none", "medium", "high"]
+        "supportedEfforts": ["none", "low", "medium", "high"]
       }
     },
     {
@@ -17192,7 +17259,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "Nvidia Nemotron Nano 9B V2",
+      "name": "NVIDIA Nemotron Nano 9B v2",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "nvidia",
@@ -17929,7 +17996,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.3 Codex",
+      "name": "GPT-5.3 Codex",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
@@ -17999,7 +18066,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.4",
+      "name": "GPT-5.4",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
@@ -18034,7 +18101,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.4 Mini",
+      "name": "GPT-5.4 mini",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
@@ -18069,7 +18136,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.4 Nano",
+      "name": "GPT-5.4 nano",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
@@ -18104,7 +18171,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.4 Pro",
+      "name": "GPT-5.4 Pro",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
@@ -18135,7 +18202,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.5",
+      "name": "GPT-5.5",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
@@ -18170,7 +18237,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.5 Pro",
+      "name": "GPT-5.5 Pro",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
@@ -18269,7 +18336,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.6 Luna",
+      "name": "GPT-5.6 Luna",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "parameterSupport": {
@@ -18353,7 +18420,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.6 Sol",
+      "name": "GPT-5.6 Sol",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
@@ -18421,7 +18488,7 @@
       "inputModalities": ["text", "image"],
       "maxOutputTokens": 128000,
       "metadata": {},
-      "name": "GPT 5.6 Terra",
+      "name": "GPT-5.6 Terra",
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
@@ -20423,7 +20490,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "GPT OSS 120B",
+      "name": "gpt-oss-120b",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "openai",
@@ -20434,11 +20501,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.1
+          "perMillionTokens": 0.15
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.5
+          "perMillionTokens": 0.6
         }
       },
       "reasoning": {
@@ -20491,18 +20558,18 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "GPT OSS 20B",
+      "name": "gpt-oss-20b",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "openai",
       "pricing": {
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.03
+          "perMillionTokens": 0.07
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.14
+          "perMillionTokens": 0.3
         }
       },
       "reasoning": {
@@ -20555,7 +20622,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 16384,
       "metadata": {},
-      "name": "gpt-oss-safeguard-20b",
+      "name": "GPT OSS Safeguard 20B",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "openai",
@@ -21701,7 +21768,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 256000,
       "metadata": {},
-      "name": "Step 3.5 Flash",
+      "name": "Step 3.5 Flash 2603",
       "openWeights": true,
       "outputModalities": ["text"],
       "ownedBy": "stepfun",
@@ -21826,11 +21893,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 1
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 2.7
         }
       },
       "reasoning": {
@@ -22459,21 +22526,21 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.075
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.3
         }
       },
       "reasoning": {
         "controls": [
           {
             "kind": "effort",
-            "values": ["minimal", "low", "medium", "high", "xhigh", "max"]
+            "values": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
           }
         ],
-        "supportedEfforts": ["minimal", "low", "medium", "high", "xhigh", "max"]
+        "supportedEfforts": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
       }
     },
     {
@@ -22495,21 +22562,21 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 0.3
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0
+          "perMillionTokens": 1
         }
       },
       "reasoning": {
         "controls": [
           {
             "kind": "effort",
-            "values": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+            "values": ["minimal", "low", "medium", "high", "xhigh", "max"]
           }
         ],
-        "supportedEfforts": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+        "supportedEfforts": ["minimal", "low", "medium", "high", "xhigh", "max"]
       }
     },
     {
@@ -23578,6 +23645,32 @@
       }
     },
     {
+      "capabilities": ["function-call", "reasoning", "image-recognition", "structured-output", "file-input"],
+      "contextWindow": 4194304,
+      "family": "subq-savant",
+      "id": "subq-savant-1-5",
+      "inputModalities": ["text", "image"],
+      "maxOutputTokens": 4194304,
+      "metadata": {},
+      "name": "SubQ Savant 1.5",
+      "outputModalities": ["text"],
+      "ownedBy": "vercel",
+      "pricing": {
+        "cacheRead": {
+          "currency": "USD",
+          "perMillionTokens": 0.005
+        },
+        "input": {
+          "currency": "USD",
+          "perMillionTokens": 0.05
+        },
+        "output": {
+          "currency": "USD",
+          "perMillionTokens": 0.25
+        }
+      }
+    },
+    {
       "capabilities": ["function-call"],
       "contextWindow": 131000,
       "family": "toast",
@@ -24331,32 +24424,6 @@
       }
     },
     {
-      "capabilities": ["function-call", "image-recognition", "structured-output", "file-input"],
-      "contextWindow": 128000,
-      "family": "grok",
-      "id": "grok-4-1-fast-non-reasoning",
-      "inputModalities": ["text", "image"],
-      "maxOutputTokens": 30000,
-      "metadata": {},
-      "name": "Grok 4.1 Fast",
-      "outputModalities": ["text"],
-      "ownedBy": "xai",
-      "pricing": {
-        "cacheRead": {
-          "currency": "USD",
-          "perMillionTokens": 0.05
-        },
-        "input": {
-          "currency": "USD",
-          "perMillionTokens": 0.2
-        },
-        "output": {
-          "currency": "USD",
-          "perMillionTokens": 0.5
-        }
-      }
-    },
-    {
       "capabilities": ["function-call", "reasoning", "image-recognition", "structured-output", "file-input"],
       "contextWindow": 2000000,
       "family": "grok",
@@ -24603,10 +24670,10 @@
         "controls": [
           {
             "kind": "effort",
-            "values": ["low", "medium", "high"]
+            "values": ["none", "low", "medium", "high"]
           }
         ],
-        "supportedEfforts": ["low", "medium", "high"]
+        "supportedEfforts": ["none", "low", "medium", "high"]
       }
     },
     {
@@ -25389,7 +25456,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.0239
+          "perMillionTokens": 0.03
         },
         "cacheWrite": {
           "currency": "USD",
@@ -25397,11 +25464,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.11952
+          "perMillionTokens": 0.2
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.89637
+          "perMillionTokens": 1.1
         }
       },
       "reasoning": {
@@ -25466,7 +25533,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.05976
+          "perMillionTokens": 0.11
         },
         "cacheWrite": {
           "currency": "USD",
@@ -25474,11 +25541,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.29879
+          "perMillionTokens": 0.6
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.89637
+          "perMillionTokens": 1.8
         }
       },
       "reasoning": {
@@ -25544,7 +25611,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.02988
+          "perMillionTokens": 0.05
         },
         "cacheWrite": {
           "currency": "USD",
@@ -25552,11 +25619,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.1494
+          "perMillionTokens": 0.3
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.44819
+          "perMillionTokens": 0.9
         }
       },
       "reasoning": {
@@ -25622,7 +25689,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.08964
+          "perMillionTokens": 0.11
         },
         "cacheWrite": {
           "currency": "USD",
@@ -25630,11 +25697,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.44819
+          "perMillionTokens": 0.6
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 2.09153
+          "perMillionTokens": 2.2
         }
       },
       "reasoning": {
@@ -25708,7 +25775,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.01494
+          "perMillionTokens": 0.01
         },
         "cacheWrite": {
           "currency": "USD",
@@ -25716,11 +25783,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.0747
+          "perMillionTokens": 0.07
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.44819
+          "perMillionTokens": 0.4
         }
       },
       "reasoning": {
@@ -25826,7 +25893,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.1494
+          "perMillionTokens": 0.2
         },
         "cacheWrite": {
           "currency": "USD",
@@ -25834,11 +25901,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.59758
+          "perMillionTokens": 1
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 2.68911
+          "perMillionTokens": 3.2
         }
       },
       "reasoning": {
@@ -25869,7 +25936,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.19421
+          "perMillionTokens": 0.26
         },
         "cacheWrite": {
           "currency": "USD",
@@ -25877,11 +25944,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.89637
+          "perMillionTokens": 1.4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 3.58548
+          "perMillionTokens": 4.4
         }
       },
       "reasoning": {
@@ -25912,7 +25979,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.29879
+          "perMillionTokens": 0.26
         },
         "cacheWrite": {
           "currency": "USD",
@@ -25920,11 +25987,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 1.19516
+          "perMillionTokens": 1.4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 4.18306
+          "perMillionTokens": 4.4
         }
       },
       "reasoning": {
@@ -25991,15 +26058,15 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.55
+          "perMillionTokens": 0.56
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 2.2
+          "perMillionTokens": 2.8
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 7.702
+          "perMillionTokens": 8.8
         }
       },
       "reasoning": {
@@ -26065,7 +26132,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.29879
+          "perMillionTokens": 0.26
         },
         "cacheWrite": {
           "currency": "USD",
@@ -26073,11 +26140,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 1.19516
+          "perMillionTokens": 1.4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 4.18306
+          "perMillionTokens": 4.4
         }
       },
       "reasoning": {
@@ -26148,7 +26215,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.03436
+          "perMillionTokens": 0.03
         },
         "cacheWrite": {
           "currency": "USD",
@@ -26156,11 +26223,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.11952
+          "perMillionTokens": 0.15
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 0.41831
+          "perMillionTokens": 0.5
         }
       },
       "reasoning": {
@@ -26195,7 +26262,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.08516
+          "perMillionTokens": 0.075
         },
         "cacheWrite": {
           "currency": "USD",
@@ -26203,11 +26270,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.29879
+          "perMillionTokens": 0.37
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.04577
+          "perMillionTokens": 1.25
         }
       },
       "reasoning": {
@@ -26241,7 +26308,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.08534
+          "perMillionTokens": 0.075
         },
         "cacheWrite": {
           "currency": "USD",
@@ -26249,11 +26316,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.29943
+          "perMillionTokens": 0.37
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 1.04801
+          "perMillionTokens": 1.25
         }
       },
       "reasoning": {
@@ -26285,11 +26352,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 2.395461
+          "perMillionTokens": 2.8
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 8.384113
+          "perMillionTokens": 8.8
         }
       },
       "reasoning": {
@@ -26323,7 +26390,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.29879
+          "perMillionTokens": 0.26
         },
         "cacheWrite": {
           "currency": "USD",
@@ -26331,11 +26398,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 1.19516
+          "perMillionTokens": 1.4
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 4.18306
+          "perMillionTokens": 4.4
         }
       },
       "reasoning": {
@@ -26356,7 +26423,7 @@
       "inputModalities": ["text"],
       "maxOutputTokens": 131072,
       "metadata": {},
-      "name": "GLM 5 Turbo",
+      "name": "GLM-5-Turbo",
       "outputModalities": ["text"],
       "ownedBy": "zhipu",
       "pricing": {
@@ -26411,7 +26478,7 @@
       "pricing": {
         "cacheRead": {
           "currency": "USD",
-          "perMillionTokens": 0.17927
+          "perMillionTokens": 0.24
         },
         "cacheWrite": {
           "currency": "USD",
@@ -26419,11 +26486,11 @@
         },
         "input": {
           "currency": "USD",
-          "perMillionTokens": 0.74698
+          "perMillionTokens": 1.2
         },
         "output": {
           "currency": "USD",
-          "perMillionTokens": 3.28669
+          "perMillionTokens": 4
         }
       },
       "reasoning": {
@@ -26538,5 +26605,5 @@
       "ownedBy": "zhipu"
     }
   ],
-  "version": "642ba73e27496dda"
+  "version": "ab62a997c7937149"
 }

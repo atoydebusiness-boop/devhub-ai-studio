@@ -152,7 +152,7 @@ describe('Google model catalog', () => {
       })
     })
 
-    it.each(['gemini', 'vertexai', 'cherryin', 'aihubmix', 'new-api', 'poe'])(
+    it.each(['gemini', 'vertexai', 'aihubmix', 'new-api', 'poe'])(
       'is web-search eligible on %s while url-context stays excluded',
       (providerId) => {
         expect(isServerToolModelEligible('gemini-nano-banana-3', providerId, SERVER_TOOL.WEB_SEARCH)).toBe(true)

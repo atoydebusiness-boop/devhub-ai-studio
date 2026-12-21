@@ -139,7 +139,7 @@ it.each([
   expect(screen.getByText('Key Points Condensation')).toBeVisible()
 })
 
-it('ranks curated skill categories, folds small ones into Other, and filters by category and search', async () => {
+it('ranks subscription skill categories, folds small ones into Other, and filters by category and search', async () => {
   const user = userEvent.setup()
   MockUsePreferenceUtils.setPreferenceValue('ui.marketplace.skill_sources', [
     { id: 'team', name: 'Team skills', url: 'https://example.com/skills.zip', kind: 'zip' }
@@ -185,6 +185,9 @@ it('ranks curated skill categories, folds small ones into Other, and filters by 
     ...fillers('Web Development', 4)
   ]
   const router = await renderMarketplace()
+  await act(async () => {
+    await router.navigate({ to: '/app/marketplace', search: { type: 'skill', source: 'team' } })
+  })
   const navigation = within(await screen.findByRole('navigation'))
   expect(navigation.queryByRole('button', { name: /^All / })).not.toBeInTheDocument()
   expect(navigation.getByRole('button', { name: 'Skill' })).toHaveAttribute('aria-pressed', 'true')
@@ -212,13 +215,13 @@ it('ranks curated skill categories, folds small ones into Other, and filters by 
   expect(screen.getByRole('button', { name: /Document helper Read files/ })).toBeVisible()
   expect(screen.getByRole('button', { name: /Code helper Read files/ })).toBeVisible()
   await user.click(categories.getByRole('button', { name: 'Developer Tools' }))
-  await user.click(categories.getByRole('button', { name: 'Skill source: Picks' }))
-  await user.click(screen.getByRole('menuitemradio', { name: 'Team skills' }))
-  expect(screen.queryByRole('group', { name: 'Categories' })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /Document helper Read files/ })).toBeVisible()
-  await user.click(screen.getByRole('button', { name: 'Skill source: Team skills' }))
-  await user.click(screen.getByRole('menuitemradio', { name: 'Picks' }))
+  await user.click(categories.getByRole('button', { name: 'Skill source: Team skills' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'skills.sh' }))
   expect(screen.queryByRole('button', { name: /Document helper Read files/ })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Skill source: skills.sh' }))
+  await user.click(screen.getByRole('menuitemradio', { name: 'Team skills' }))
+  await user.click(within(screen.getByRole('group', { name: 'Categories' })).getByRole('button', { name: 'All' }))
+  expect(screen.getByRole('button', { name: /Document helper Read files/ })).toBeVisible()
   await act(async () => {
     await i18next.changeLanguage('zh-CN')
   })
@@ -229,7 +232,7 @@ it('ranks curated skill categories, folds small ones into Other, and filters by 
   await user.click(localized.getByRole('button', { name: '产品与规划' }))
   expect(screen.getByRole('button', { name: /Roadmap helper Read files/ })).toBeVisible()
   expect(screen.queryByRole('button', { name: /Website helper Read files/ })).not.toBeInTheDocument()
-  await waitFor(() => expect(router.state.location.search).toEqual({}))
+  await waitFor(() => expect(router.state.location.search).toEqual({ type: 'skill', source: 'team' }))
 })
 afterEach(() => {
   cleanup()
@@ -277,8 +280,8 @@ it('keeps resource and MCP source choices in sync with the route when reopened',
   })
   expect(navigation.getByRole('button', { name: 'Skill' })).toHaveAttribute('aria-pressed', 'true')
   await user.click(screen.getByRole('button', { name: 'Skill source: skills.sh' }))
-  await user.click(screen.getByRole('menuitemradio', { name: 'Picks' }))
-  await waitFor(() => expect(router.state.location.search).toEqual({}))
+  await user.click(screen.getByRole('menuitemradio', { name: 'clawhub.ai' }))
+  await waitFor(() => expect(router.state.location.search).toEqual({ type: 'skill', source: 'clawhub.ai' }))
   expect(navigation.getByRole('button', { name: 'Skill' })).toHaveAttribute('aria-pressed', 'true')
-  expect(screen.getByRole('button', { name: 'Skill source: Picks' })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Skill source: clawhub.ai' })).toBeVisible()
 })

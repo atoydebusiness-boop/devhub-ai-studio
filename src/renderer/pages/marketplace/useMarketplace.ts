@@ -2,7 +2,6 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import useSWR, { useSWRConfig } from 'swr'
 
-import { usePersistCache } from '@data/hooks/useCache'
 import { useInvalidateCache } from '@data/hooks/useDataApi'
 import { loggerService } from '@logger'
 import { useOptionalExtensionsContext } from '@renderer/components/extensions/ExtensionsContext'
@@ -13,13 +12,8 @@ import type { InstalledSkill } from '@shared/data/api/schemas/skills'
 import { pluginErrorCodes } from '@shared/ipc/errors/plugin'
 import type { PluginCatalogItem } from '@shared/ipc/schemas/plugin'
 import type { MarketplaceInstallResult, MarketplaceSkill, MarketplaceSkillDetail } from '@shared/types/skillMarketplace'
-import {
-  localizeMarketplaceText,
-  marketplaceRevision,
-  marketplaceSkillNamespace,
-  marketplaceSkillSource
-} from '@shared/utils/cherrySkillMarketplace'
 import { isTruePlugin } from '@shared/utils/pluginClassification'
+import { localizeMarketplaceText } from '@shared/utils/skillMarketplace'
 import { parseGithubSkillUrl } from '@shared/utils/skillMarketplace'
 import {
   normalizeSubscriptionUrl,
@@ -49,58 +43,6 @@ function githubPackageIdentity(url: string): string {
   return skillInstallIdentity(normalized)
 }
 
-function sameMarketplaceCatalog(
-  prev: readonly MarketplaceSkill[] | null | undefined,
-  next: readonly MarketplaceSkill[]
-): boolean {
-  if (!prev || prev.length !== next.length) return false
-  for (let i = 0; i < prev.length; i += 1) {
-    const a = prev[i]
-    const b = next[i]
-    if (
-      a.id !== b.id ||
-      a.version !== b.version ||
-      a.icon !== b.icon ||
-      a.githubRepoUrl !== b.githubRepoUrl ||
-      a.domain !== b.domain ||
-      a.packageSize !== b.packageSize ||
-      a.releaseDate !== b.releaseDate ||
-      a.packageName !== b.packageName ||
-      a.downloads !== b.downloads ||
-      a.membersKnown !== b.membersKnown ||
-      a.members.length !== b.members.length ||
-      a.isCollection !== b.isCollection ||
-      a.hasPackage !== b.hasPackage ||
-      a.name.en !== b.name.en ||
-      a.name.zh !== b.name.zh ||
-      a.description.en !== b.description.en ||
-      a.description.zh !== b.description.zh
-    ) {
-      return false
-    }
-  }
-  return true
-}
-
-export async function loadMarketplaceSkills(
-  onProgress?: (items: MarketplaceSkill[]) => void
-): Promise<MarketplaceSkill[]> {
-  const items = new Map<string, MarketplaceSkill>()
-  const limit = 100
-  let offset = 0
-  while (true) {
-    const page = await ipcApi.request('skill.marketplace.list', { offset, limit })
-    if (page.pagination.offset !== offset || (page.pagination.hasMore && !page.items.length)) {
-      throw new Error('Invalid CherryIN pagination')
-    }
-    for (const item of page.items) items.set(item.id, item)
-    if (!page.pagination.hasMore) break
-    onProgress?.([...items.values()])
-    offset += page.pagination.limit
-  }
-  return [...items.values()]
-}
-
 export interface MarketplaceUninstallPlan {
   readonly cleanupOnly?: true
   readonly fingerprint: string
@@ -112,48 +54,27 @@ export interface MarketplaceUninstallPlan {
   readonly ownershipUnresolved: boolean
 }
 
-export function useMarketplace(sourceId: string | null = null, active = true) {
+export function useMarketplace(sourceId: string | null, active = true) {
   const { t, i18n } = useTranslation()
   const { mutate } = useSWRConfig()
-  const [persistedCatalog, setPersistedCatalog] = usePersistCache('feature.marketplace.skill_catalog')
-  const persistedCatalogRef = useRef(persistedCatalog)
-  persistedCatalogRef.current = persistedCatalog
   const [sourceSummary, setSourceSummary] = useState<{ sourceId: string; skipped: number } | null>(null)
   const cached = useSWR(
     sourceId ? ['skill.subscription.cache', sourceId] : null,
     ([, id]) => ipcApi.request('skill.subscription.list', { sourceId: id }),
     { revalidateOnFocus: false, shouldRetryOnError: false }
   )
-  const [partial, setPartial] = useState<MarketplaceSkill[]>()
-  // Detail updates must not invalidate an in-flight SWR catalog request.
-  const [manifests, setManifests] = useState(
-    new Map<string, Pick<MarketplaceSkill, 'members' | 'membersKnown' | 'isCollection'> & { revision: string }>()
-  )
-  const rememberMembers = useCallback((skill: MarketplaceSkill) => {
-    const { id, members, membersKnown, isCollection } = skill
-    setManifests((current) =>
-      new Map(current).set(id, { revision: marketplaceRevision(skill), members, membersKnown, isCollection })
-    )
-  }, [])
-  const catalogKey = sourceId ? ['skill.subscription.catalog', sourceId] : 'skill.marketplace.list'
+  const catalogKey = sourceId ? ['skill.subscription.catalog', sourceId] : null
   const catalog = useSWR<MarketplaceSkill[]>(
     active ? catalogKey : null,
     async () => {
-      if (!sourceId) return loadMarketplaceSkills(persistedCatalogRef.current ? undefined : setPartial)
-      const snapshot = await ipcApi.request('skill.subscription.refresh', { sourceId })
-      setSourceSummary({ sourceId, skipped: snapshot.skipped })
+      const snapshot = await ipcApi.request('skill.subscription.refresh', { sourceId: sourceId! })
+      setSourceSummary({ sourceId: sourceId!, skipped: snapshot.skipped })
       return snapshot.items
     },
     {
       revalidateOnFocus: false,
       shouldRetryOnError: false,
-      fallbackData: sourceId ? cached.data?.items : (persistedCatalog ?? undefined),
-      onSuccess: (items) => {
-        if (!sourceId) setPartial(undefined)
-        if (!sourceId && !sameMarketplaceCatalog(persistedCatalogRef.current, items)) {
-          setPersistedCatalog(items)
-        }
-      }
+      fallbackData: cached.data?.items
     }
   )
   const installed = useInstalledSkills()
@@ -258,14 +179,7 @@ export function useMarketplace(sourceId: string | null = null, active = true) {
           return local ? [{ ...member, skillId: local.id, sourcePluginId: local.sourcePluginId ?? null }] : []
         })
       }
-      const namespace = marketplaceSkillNamespace(skill.id)
-      const members = skill.membersKnown ? skill.members : (installedIndex.byNamespace.get(namespace) ?? [])
-      return members.flatMap((member) => {
-        const local = installedSources.get(marketplaceSkillSource(skill.id, member.path))
-        return local?.namespace === namespace
-          ? [{ ...member, skillId: local.id, sourcePluginId: local.sourcePluginId ?? null }]
-          : []
-      })
+      return []
     },
     [installedIndex, installedSources]
   )
@@ -329,27 +243,7 @@ export function useMarketplace(sourceId: string | null = null, active = true) {
     },
     [installedMembers, installedPlugins, installedPluginsById, isGithubPluginPackage, pluginsCatalogReady]
   )
-  // Root provenance identifies older single-skill installs without downloading again.
-  // Legacy collections need a ZIP manifest before their completeness can be known.
-  const available = catalog.data ?? (sourceId ? undefined : partial)
-  const items = useMemo(
-    () =>
-      available?.map((skill) => {
-        const manifest = !skill.subscription && manifests.get(skill.id)
-        if (manifest && manifest.revision === marketplaceRevision(skill))
-          return {
-            ...skill,
-            members: manifest.members,
-            membersKnown: manifest.membersKnown,
-            isCollection: manifest.isCollection
-          }
-        const local = skill.subscription ? undefined : installedSources.get(marketplaceSkillSource(skill.id, ''))
-        return !skill.membersKnown && local?.namespace === marketplaceSkillNamespace(skill.id)
-          ? { ...skill, membersKnown: true, isCollection: false, members: [{ path: '', name: local.name }] }
-          : skill
-      }),
-    [available, installedSources, manifests]
-  )
+  const items = catalog.data
 
   const completePluginInstall = useCallback(
     async (skill: MarketplaceSkill, installedPluginItem: PluginCatalogItem) => {
@@ -369,9 +263,7 @@ export function useMarketplace(sourceId: string | null = null, active = true) {
           revalidate: false
         }),
         mutate<MarketplaceSkillDetail>(
-          skill.subscription
-            ? ['skill.subscription.detail', skill.subscription.sourceId, skill.id]
-            : ['skill.marketplace.detail', skill.id],
+          skill.subscription ? ['skill.subscription.detail', skill.subscription.sourceId, skill.id] : null,
           (item) => (item ? { ...item, ...contents } : item),
           { revalidate: false }
         )
@@ -388,12 +280,7 @@ export function useMarketplace(sourceId: string | null = null, active = true) {
   )
 
   const mutateSkill = useCallback(
-    async (
-      skill: MarketplaceSkill,
-      action: 'install' | 'uninstall',
-      confirmedPlan?: MarketplaceUninstallPlan,
-      memberPaths?: string[]
-    ) => {
+    async (skill: MarketplaceSkill, action: 'install' | 'uninstall', confirmedPlan?: MarketplaceUninstallPlan) => {
       if (pending.current.has(skill.id)) return false
       pending.current.add(skill.id)
       setMutating(new Set(pending.current))
@@ -401,33 +288,22 @@ export function useMarketplace(sourceId: string | null = null, active = true) {
       const name = localizeMarketplaceText(skill.name, i18n.language)
       try {
         if (action === 'install') {
-          const result = skill.subscription
-            ? await ipcApi.request('skill.subscription.install', {
-                sourceId: skill.subscription.sourceId,
-                itemId: skill.id
-              })
-            : await ipcApi.request('skill.marketplace.install', {
-                id: skill.id,
-                ...(memberPaths ? { memberPaths } : {})
-              })
+          if (!skill.subscription) throw new Error('Skill source is unavailable')
+          const result = await ipcApi.request('skill.subscription.install', {
+            sourceId: skill.subscription.sourceId,
+            itemId: skill.id
+          })
           const contents = {
             members: result.members,
             membersKnown: true,
             isCollection: result.members.some((m) => m.path !== '')
           }
           await Promise.all([
-            skill.subscription
-              ? mutateCatalog(
-                  (items) => items?.map((item) => (item.id === skill.id ? { ...item, ...contents } : item)),
-                  {
-                    revalidate: false
-                  }
-                )
-              : rememberMembers({ ...skill, ...contents }),
+            mutateCatalog((items) => items?.map((item) => (item.id === skill.id ? { ...item, ...contents } : item)), {
+              revalidate: false
+            }),
             mutate<MarketplaceSkillDetail>(
-              skill.subscription
-                ? ['skill.subscription.detail', skill.subscription.sourceId, skill.id]
-                : ['skill.marketplace.detail', skill.id],
+              ['skill.subscription.detail', skill.subscription.sourceId, skill.id],
               (item) => (item ? { ...item, ...contents } : item),
               { revalidate: false }
             )
@@ -525,17 +401,7 @@ export function useMarketplace(sourceId: string | null = null, active = true) {
         setMutating(new Set(pending.current))
       }
     },
-    [
-      rememberMembers,
-      getUninstallPlan,
-      i18n.language,
-      invalidate,
-      invalidateCache,
-      mutate,
-      mutateCatalog,
-      refreshPluginsCatalog,
-      t
-    ]
+    [getUninstallPlan, i18n.language, invalidate, invalidateCache, mutate, mutateCatalog, refreshPluginsCatalog, t]
   )
 
   return {
@@ -545,7 +411,6 @@ export function useMarketplace(sourceId: string | null = null, active = true) {
       isLoading: !items && (catalog.isLoading || cached.isLoading),
       error: catalog.error ?? cached.error
     },
-    rememberMembers,
     skipped: sourceSummary?.sourceId === sourceId ? sourceSummary.skipped : (cached.data?.skipped ?? 0),
     installed,
     installedCount,

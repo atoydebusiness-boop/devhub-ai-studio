@@ -8,7 +8,6 @@ import { isEmpty } from 'es-toolkit/compat'
 
 import { application } from '@application'
 import { formatPrivateKey, hasProviderConfig, type StringKeys } from '@cherrystudio/ai-core/provider'
-import type { CherryInProviderSettings } from '@cherrystudio/ai-sdk-provider'
 import { providerService, type ResolvedProviderApiKey } from '@main/data/services/ProviderService'
 import { copilotService } from '@main/services/CopilotService'
 import { mergeHeaders } from '@main/utils/http'
@@ -60,6 +59,7 @@ import { normalizeComfyuiBaseUrl } from './custom/comfyui/comfyuiHttp'
 import { normalizeDashScopeResponsesCallIds } from './custom/dashscope/dashscopeResponsesCallIds'
 import { appendDashScopeWebExtractor } from './custom/dashscope/dashscopeWebExtractor'
 import { dmxapiUsesCustomTransport } from './custom/dmxapi/dmxapiImageRouting'
+import type { NewApiProviderSettings } from './custom/newapiProvider'
 import { resolveAiSdkProviderId, type ResolvedEndpoint, resolveEffectiveEndpoint } from './endpoint'
 import { buildGrokCliRequestHeaders, rewriteGrokCliResponsesBody } from './grokCli'
 import { createLmStudioAnthropicFetch, transformLmStudioRequestBody } from './lmstudio'
@@ -458,10 +458,6 @@ export async function resolveProviderAiSdkConfig(
       match: (_, id) => id === 'google-vertex' || id === 'google-vertex-anthropic',
       build: withProviderAuth('iam-gcp', buildVertexConfig)
     },
-    {
-      match: (p) => matchesPreset(p, SystemProviderIds.cherryin),
-      build: withSelectedApiKey(buildCherryinConfig)
-    },
     { match: (_, id) => id === 'newapi', build: withSelectedApiKey(buildNewApiConfig) },
     { match: (_, id) => id === 'aihubmix', build: withSelectedApiKey(buildAiHubMixConfig) },
     { match: (_, id) => id === 'dmxapi', build: withSelectedApiKey(buildDmxapiConfig) }
@@ -800,48 +796,6 @@ function buildVertexConfig(
   } as ProviderConfig<'google-vertex'>
 }
 
-function mapCherryinEndpointType(epType: string | undefined): CherryInProviderSettings['endpointType'] {
-  if (!epType) return undefined
-
-  switch (epType) {
-    case ENDPOINT_TYPE.ANTHROPIC_MESSAGES:
-      return 'anthropic'
-    case ENDPOINT_TYPE.GOOGLE_GENERATE_CONTENT:
-      return 'gemini'
-    case ENDPOINT_TYPE.OPENAI_CHAT_COMPLETIONS:
-    case ENDPOINT_TYPE.OLLAMA_CHAT:
-      return 'openai'
-    case ENDPOINT_TYPE.OPENAI_RESPONSES:
-      return 'openai-response'
-    case ENDPOINT_TYPE.JINA_RERANK:
-      return 'jina-rerank'
-    case ENDPOINT_TYPE.OPENAI_EMBEDDINGS:
-      return 'embedding'
-    default:
-      return 'openai'
-  }
-}
-
-function buildCherryinConfig(ctx: BuilderContext): ProviderConfig {
-  const provider = ctx.actualProvider
-  const anthropicBaseURL = formatApiHost(provider.endpointConfigs?.[ENDPOINT_TYPE.ANTHROPIC_MESSAGES]?.baseUrl)
-  const geminiBaseURL = formatApiHost(getBaseUrl(provider, ENDPOINT_TYPE.GOOGLE_GENERATE_CONTENT), true, 'v1beta')
-
-  const cherryinEndpointType = mapCherryinEndpointType(ctx.endpointType)
-
-  return {
-    providerId: ctx.aiSdkProviderId,
-    endpoint: ctx.endpoint,
-    providerSettings: {
-      ...ctx.baseConfig,
-      endpointType: cherryinEndpointType,
-      anthropicBaseURL,
-      geminiBaseURL,
-      headers: { ...getProviderAppHeaders(ctx.actualProvider), ...getExtraHeaders(ctx.actualProvider) }
-    }
-  }
-}
-
 function formatAzureBaseURL(baseURL: string, forAnthropic: boolean, includeApiVersion = false): string {
   const normalized = baseURL.replace(/\/v1$/, '').replace(/\/openai$/, '')
   return forAnthropic ? normalized : `${normalized}/openai${includeApiVersion ? '/v1' : ''}`
@@ -1049,6 +1003,27 @@ function buildDashScopeConfig(ctx: BuilderContext): ProviderConfig<'dashscope'> 
  * endpoint — otherwise a `/v1beta` host reaches chat as `/v1beta/chat/completions` (404) and a `/v1`
  * host reaches Gemini without its `/v1beta`. A `#`-terminated host still opts out entirely.
  */
+function mapGatewayEndpointType(epType: string | undefined): NewApiProviderSettings['endpointType'] {
+  if (!epType) return undefined
+  switch (epType) {
+    case ENDPOINT_TYPE.ANTHROPIC_MESSAGES:
+      return 'anthropic'
+    case ENDPOINT_TYPE.GOOGLE_GENERATE_CONTENT:
+      return 'gemini'
+    case ENDPOINT_TYPE.OPENAI_CHAT_COMPLETIONS:
+    case ENDPOINT_TYPE.OLLAMA_CHAT:
+      return 'openai'
+    case ENDPOINT_TYPE.OPENAI_RESPONSES:
+      return 'openai-response'
+    case ENDPOINT_TYPE.JINA_RERANK:
+      return 'jina-rerank'
+    case ENDPOINT_TYPE.OPENAI_EMBEDDINGS:
+      return 'embedding'
+    default:
+      return 'openai'
+  }
+}
+
 function formatNewApiBaseURL(baseURL: string, endpointType: EndpointType | undefined): string {
   const host = withoutTrailingApiVersion(baseURL)
   return endpointType === ENDPOINT_TYPE.GOOGLE_GENERATE_CONTENT
@@ -1077,7 +1052,7 @@ function buildNewApiConfig(ctx: BuilderContext): ProviderConfig<'newapi'> {
     providerSettings: {
       ...ctx.baseConfig,
       baseURL,
-      endpointType: mapCherryinEndpointType(endpointType),
+      endpointType: mapGatewayEndpointType(endpointType),
       headers: { ...getProviderAppHeaders(ctx.actualProvider), ...getExtraHeaders(ctx.actualProvider) }
     }
   }

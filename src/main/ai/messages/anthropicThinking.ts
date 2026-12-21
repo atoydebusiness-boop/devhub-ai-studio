@@ -12,10 +12,7 @@ export function usesAnthropicMessagesSdk(
   if (providerId === SystemProviderIds.aihubmix && route) {
     return resolveAihubmixEndpointType(route.sdkConfig.modelId) === ENDPOINT_TYPE.ANTHROPIC_MESSAGES
   }
-  return (
-    ['anthropic', 'azure-anthropic', 'google-vertex-anthropic'].includes(providerId) ||
-    (providerId === SystemProviderIds.cherryin && route?.endpointType === ENDPOINT_TYPE.ANTHROPIC_MESSAGES)
-  )
+  return ['anthropic', 'azure-anthropic', 'google-vertex-anthropic'].includes(providerId)
 }
 
 export function hasAnthropicThinkingCredential(metadata: SharedV3ProviderMetadata | undefined): boolean {

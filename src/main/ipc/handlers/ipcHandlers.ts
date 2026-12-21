@@ -11,7 +11,6 @@ import { backupHandlers } from './backup'
 import { binaryHandlers } from './binary'
 import { browserHandlers } from './browser'
 import { channelHandlers } from './channel'
-import { cherryinHandlers } from './cherryin'
 import { citationHandlers } from './citation'
 import { codeCliHandlers } from './codeCli'
 import { commandHandlers } from './command'
@@ -81,7 +80,6 @@ export const ipcHandlers: IpcHandlersFor<IpcRequestSchemas> = {
   ...binaryHandlers,
   ...browserHandlers,
   ...channelHandlers,
-  ...cherryinHandlers,
   ...citationHandlers,
   ...codeCliHandlers,
   ...commandHandlers,

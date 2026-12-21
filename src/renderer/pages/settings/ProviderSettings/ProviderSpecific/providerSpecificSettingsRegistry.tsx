@@ -15,7 +15,6 @@ import {
 import type { useProviderMeta } from '../hooks/providerSetting/useProviderMeta'
 
 const AwsBedrockSettings = lazy(() => import('./AwsBedrockSettings'))
-const CherryInOauth = lazy(() => import('./CherryInOauth'))
 const ClaudeCodeSettings = lazy(() => import('./ClaudeCodeSettings'))
 const DmxapiSettings = lazy(() => import('./DmxapiSettings'))
 const GithubCopilotSettings = lazy(() => import('./GithubCopilotSettings'))
@@ -46,11 +45,6 @@ export const PROVIDER_SPECIFIC_SETTINGS_REGISTRY: Record<ProviderSpecificPlaceme
       key: 'oauth',
       when: ({ provider }) => isProviderSupportAuth(provider) || (provider.id === 'silicon' && hasApiKeys(provider)),
       render: (providerId) => <ProviderOauth providerId={providerId} />
-    },
-    {
-      key: 'cherryin-oauth',
-      when: ({ meta }) => meta.isCherryIN,
-      render: (providerId) => <CherryInOauth providerId={providerId} />
     },
     {
       key: 'ovms-settings',

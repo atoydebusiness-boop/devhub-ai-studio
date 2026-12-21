@@ -72,8 +72,7 @@ const WEB_SEARCH_PROVIDER_DISPLAY_META: Record<WebSearchProviderId, WebSearchPro
     officialWebsite: 'https://exa.ai'
   },
   fetch: {
-    descriptionKey: 'settings.tool.websearch.provider_description.fetch',
-    iconRef: providerIconRef('cherryin')
+    descriptionKey: 'settings.tool.websearch.provider_description.fetch'
   },
   jina: {
     descriptionKey: 'settings.tool.websearch.provider_description.jina',

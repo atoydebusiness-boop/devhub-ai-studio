@@ -23,10 +23,7 @@ import { type Model, parseUniqueModelId } from '@shared/data/types/model'
 import type { Provider } from '@shared/data/types/provider'
 import { billingTimeMinutes, type ProviderBilling } from '@shared/data/types/providerBilling'
 import { resolveProviderBilling } from '@shared/utils/providerBilling'
-import {
-  getCherryInPublishedOneHourCacheWriteMultiplier,
-  getDefaultProviderBilling
-} from '@shared/utils/providerBillingDefaults'
+import { getDefaultProviderBilling } from '@shared/utils/providerBillingDefaults'
 import { createAiUsagePricingSnapshot } from '@shared/utils/usagePricing'
 
 dayjs.extend(utc)
@@ -52,8 +49,6 @@ export function BillingPreview({
   const billingModelId = model ? (model.apiModelId ?? parseUniqueModelId(model.id).modelId) : ''
   const defaultBilling = model ? getDefaultProviderBilling(provider, model) : undefined
   const effectiveBilling = useDefaults ? defaultBilling : billing
-  const publishedOneHourMultiplier =
-    defaultBilling?.source === 'cherryin' ? getCherryInPublishedOneHourCacheWriteMultiplier(billingModelId) : undefined
   const [date, setDate] = useState('')
   const boundaries = [
     ...new Set([
@@ -76,20 +71,14 @@ export function BillingPreview({
       model?.pricing,
       effectiveBilling,
       billingModelId,
-      day.add(start, 'minute').toDate(),
-      defaultBilling
+      day.add(start, 'minute').toDate()
     )
-    const cherryInMultiplier = resolved.billing?.mode === 'multiplier' && resolved.billing.source === 'cherryin'
     return {
       start,
-      cherryInMultiplier,
       end: boundaries[index + 1],
       periodId: resolved.billing?.periodId,
       snapshot: createAiUsagePricingSnapshot(resolved.pricing),
-      cacheWriteOneHourMultiplier:
-        cherryInMultiplier && publishedOneHourMultiplier !== undefined && publishedOneHourMultiplier !== 1
-          ? publishedOneHourMultiplier
-          : undefined
+      cacheWriteOneHourMultiplier: undefined
     }
   })
   for (let index = ranges.length - 1; index > 0; index--) {
@@ -106,7 +95,7 @@ export function BillingPreview({
   }
   const currencies = new Set(ranges.flatMap(({ snapshot }) => (snapshot ? [snapshot.currency] : [])))
   const currency = currencies.size === 1 ? currencies.values().next().value : undefined
-  const periods = ranges.map(({ start, end, snapshot, cherryInMultiplier, cacheWriteOneHourMultiplier }) => {
+  const periods = ranges.map(({ start, end, snapshot, cacheWriteOneHourMultiplier }) => {
     const current =
       (!date || date === today) &&
       (end > start ? currentMinute >= start && currentMinute < end : currentMinute >= start || currentMinute < end)
@@ -116,7 +105,7 @@ export function BillingPreview({
         input: tier.inputPerMillionTokens,
         output: tier.outputPerMillionTokens,
         cacheRead: tier.cacheReadPerMillionTokens ?? tier.inputPerMillionTokens,
-        cacheWrite: tier.cacheWritePerMillionTokens ?? (cherryInMultiplier ? undefined : tier.inputPerMillionTokens)
+        cacheWrite: tier.cacheWritePerMillionTokens ?? tier.inputPerMillionTokens
       }
     }))
     return {

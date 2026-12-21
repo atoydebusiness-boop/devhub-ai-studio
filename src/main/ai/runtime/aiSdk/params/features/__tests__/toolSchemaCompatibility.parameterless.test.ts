@@ -8,11 +8,11 @@ import { asSchema, generateText, jsonSchema, tool, wrapLanguageModel } from 'ai'
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod'
 
-import { createCherryIn } from '@cherrystudio/ai-sdk-provider'
 import { createAihubmix } from '@main/ai/provider/custom/aihubmix/aihubmixProvider'
 import { createMcpInputSchema } from '@main/ai/tools/adapters/aiSdk/mcpSchema'
 import { ENDPOINT_TYPE, type EndpointType, type Model } from '@shared/data/types/model'
 
+import { createNewApi } from '../../../../../provider/custom/newapiProvider'
 import { toolSchemaCompatibilityFeature } from '../toolSchemaCompatibility'
 
 async function getMiddleware(
@@ -380,10 +380,10 @@ describe('parameterless function-tool schemas', () => {
     {
       provider: 'cherryin',
       createModel: (fetch: typeof globalThis.fetch) =>
-        createCherryIn({
+        createNewApi({
           apiKey: 'test-key',
           endpointType: 'anthropic',
-          anthropicBaseURL: 'http://127.0.0.1:1',
+          baseURL: 'http://127.0.0.1:1',
           fetch
         })('anthropic/claude-haiku-5.5')
     }

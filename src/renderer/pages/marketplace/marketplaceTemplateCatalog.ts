@@ -1,6 +1,6 @@
 import type { AssistantCatalogPreset } from '@renderer/hooks/useAssistantCatalogPresets'
 import type { AgentCatalogPreset, MarketplaceTemplate } from '@renderer/types/marketplace'
-import { localizeMarketplaceText } from '@shared/utils/cherrySkillMarketplace'
+import { localizeMarketplaceText } from '@shared/utils/skillMarketplace'
 
 import { canonicalGroup } from './marketplaceGroupTranslations'
 

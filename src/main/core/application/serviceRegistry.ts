@@ -53,7 +53,6 @@ import { AppUpdaterService } from '@main/services/AppUpdaterService'
 import { AutoBackupService } from '@main/services/AutoBackupService'
 import { AutomationReplService } from '@main/services/automation'
 import { BinaryManager, PowerShellRuntimeService } from '@main/services/binaryManager'
-import { CherryInModelSyncService } from '@main/services/CherryInModelSyncService'
 import { CitationPreviewService } from '@main/services/CitationPreviewService'
 import { CodeCliService, LocalAgentInstallService } from '@main/services/cliHost'
 import { CodeBuddyWebUiService } from '@main/services/CodeBuddyWebUiService'
@@ -240,7 +239,6 @@ export const services = {
   ApiGatewayService,
   AppUpdaterService,
   AutoBackupService,
-  CherryInModelSyncService,
   SchedulerService,
   JobManager,
   TrashService

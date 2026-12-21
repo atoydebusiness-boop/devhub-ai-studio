@@ -67,7 +67,6 @@ import type {
   MessageStats
 } from '@shared/data/types/message'
 import type { Currency } from '@shared/data/types/model'
-import { settleCherryInPricingSnapshot } from '@shared/utils/providerBilling'
 import { computeLanguageCost } from '@shared/utils/usagePricing'
 
 import { asNumericKey, decodeListCursor, encodeCursor, keysetOrdering } from './utils/keysetCursor'
@@ -1322,14 +1321,7 @@ function computedCost(
 
   const usage = input.usage
   if (!usage) return undefined
-  const cacheWriteBillableTokens = pricing.billing?.source === 'cherryin' ? usage.cacheWriteBillableTokens : undefined
-  if (
-    pricing.billing?.source === 'cherryin' &&
-    (usage.cacheWriteTokens ?? 0) > 0 &&
-    cacheWriteBillableTokens === undefined
-  ) {
-    return undefined
-  }
+  const cacheWriteBillableTokens = usage.cacheWriteBillableTokens
   const computed = computeLanguageCost(
     {
       inputTokens: usage.inputTokens,
@@ -1360,7 +1352,7 @@ function completeProviderBreakdown(
 function invocationToRow(input: RecordAiInvocationInput): InsertAiUsageRecordRow {
   const { context, usage, metrics } = input
   const completedAt = requiredTimestamp(input.completedAt, 'completedAt')
-  const pricingSnapshot = settleCherryInPricingSnapshot(context.pricingSnapshot, context.modelId, completedAt)
+  const pricingSnapshot = context.pricingSnapshot
   const providerCost =
     context.trustProviderReportedCost &&
     input.providerCost &&

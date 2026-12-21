@@ -231,7 +231,7 @@ export default function OnboardingPage() {
   }, [])
 
   const isPrimaryLoginPending = isLoggingIn
-  const primaryLoginLabel = t('onboarding.welcome.login_cherryin')
+  const primaryLoginLabel = t('onboarding.welcome.login_devhub')
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-sidebar text-foreground">

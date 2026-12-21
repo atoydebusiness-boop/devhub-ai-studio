@@ -286,22 +286,6 @@ export interface NewApiOAuthConfig {
   requestId?: string
 }
 
-export const CHERRYIN_API_KEY_URL = 'https://open.cherryin.ai/console/token'
-
-/** CherryIN authorization and HTTP callback are handled in the main process. */
-export const oauthWithCherryIn = async (
-  setKey: (key: string) => void | Promise<void>,
-  config: NewApiOAuthConfig
-): Promise<string> => {
-  const result = await ipcApi.request('cherryin.sign_in', {
-    requestId: config.requestId ?? crypto.randomUUID(),
-    oauthServer: config.oauthServer,
-    apiHost: config.apiHost
-  })
-  if (result.apiKeys) await setKey(result.apiKeys)
-  return result.apiKeys
-}
-
 export const oauthWithTokenDance = async (setKey) => {
   try {
     const apiKey = await ipcApi.request('oauth.tokendance.authorize_api_key')

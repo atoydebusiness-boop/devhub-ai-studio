@@ -46,7 +46,6 @@
  */
 
 import {
-  InvalidArgumentError,
   type JSONSchema7,
   type JSONSchema7Definition,
   type LanguageModelV3CallOptions,
@@ -81,8 +80,6 @@ const GEMINI_UNSUPPORTED = new Set(['propertyNames', 'additionalProperties'])
 
 /** Gemini-backed chat relays may reject record key constraints. */
 const CHAT_GEMINI_UNSUPPORTED = new Set(['propertyNames'])
-
-const CHERRYIN_CHAT_MAX_TOOL_STRING_LENGTH = 10_000
 
 const OBJECT_KEYWORDS = new Set([
   'properties',
@@ -689,59 +686,6 @@ function hasIncompatibleGeminiArray(schema: JSONSchema7Definition): boolean {
   })
 }
 
-function normalizeCherryInToolMaxLength(schema: JSONSchema7Definition, toolName: string): JSONSchema7Definition {
-  const references = new Set<unknown>()
-  let hasDynamicReference = false
-  let hasUncertainReferenceScope = false
-  const normalized = mapSchemas(schema, (node, original) => {
-    if (node.$ref !== undefined) references.add(node.$ref)
-    hasDynamicReference ||= '$dynamicRef' in node || '$recursiveRef' in node
-    hasUncertainReferenceScope ||=
-      (original !== schema && node.$id !== undefined) ||
-      'unevaluatedItems' in node ||
-      'unevaluatedProperties' in node ||
-      'contentSchema' in node
-    const changesBoundedContains = 'maxContains' in original && node.contains !== original.contains
-    if (
-      node.not !== original.not ||
-      node.if !== original.if ||
-      node.oneOf !== original.oneOf ||
-      changesBoundedContains
-    ) {
-      throw new InvalidArgumentError({
-        argument: 'maxLength',
-        message: `Tool "${toolName}" has a maxLength above 10000 inside not, if, oneOf, or a contains subschema limited by maxContains that cannot be removed safely.`
-      })
-    }
-    const { maxLength, ...rest } = node
-    if (maxLength === undefined) return node
-    if (!Number.isInteger(maxLength) || maxLength < 0) {
-      throw new InvalidArgumentError({
-        argument: 'maxLength',
-        message: `Tool "${toolName}" has an invalid maxLength. Expected a non-negative integer.`
-      })
-    }
-    return maxLength > CHERRYIN_CHAT_MAX_TOOL_STRING_LENGTH ? rest : node
-  })
-  if (normalized === schema) return schema
-
-  const hasUnsafeReference = [...references].some((ref) => {
-    // Only unambiguous pointers into the root's directly traversed definitions qualify.
-    if (typeof ref !== 'string' || !/^#\/(?:\$defs|definitions)\/(?:[A-Za-z0-9._-]|~[01])+$/.test(ref)) return true
-    const target = resolveLocalPointer(schema, ref)
-    const isSchema =
-      typeof target === 'boolean' || (typeof target === 'object' && target !== null && !Array.isArray(target))
-    return !isSchema || target !== resolveLocalPointer(normalized, ref)
-  })
-  if (hasDynamicReference || hasUnsafeReference || (references.size > 0 && hasUncertainReferenceScope)) {
-    throw new InvalidArgumentError({
-      argument: 'maxLength',
-      message: `Tool "${toolName}" has a maxLength above 10000 in a schema with references that cannot be removed safely.`
-    })
-  }
-  return normalized
-}
-
 function normalizeToolSchemas(
   params: LanguageModelV3CallOptions,
   scope: RequestScope,
@@ -758,8 +702,6 @@ function normalizeToolSchemas(
     scope.model &&
     (scope.model.apiModelId || isUniqueModelId(scope.model.id)) &&
     isGeminiModel(scope.model)
-  const isCherryInChatEndpoint =
-    scope.endpointType === ENDPOINT_TYPE.OPENAI_CHAT_COMPLETIONS && scope.sdkConfig.providerId === 'cherryin-chat'
   const isResponsesEndpoint = scope.endpointType === ENDPOINT_TYPE.OPENAI_RESPONSES
 
   let changed = false
@@ -789,7 +731,6 @@ function normalizeToolSchemas(
     }
     const keywords = tool.strict === true ? STRICT_UNSUPPORTED : new Set(ALWAYS_UNSUPPORTED)
     inputSchema = stripKeywords(inputSchema, keywords)
-    if (isCherryInChatEndpoint) inputSchema = normalizeCherryInToolMaxLength(inputSchema, tool.name)
     inputSchema = stripIncompatibleSchemaPatterns(inputSchema)
     if (isGeminiEndpoint) inputSchema = stripKeywords(inputSchema, GEMINI_UNSUPPORTED)
     if (isGeminiEndpoint || isChatGeminiModel) {

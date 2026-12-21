@@ -1,6 +1,7 @@
 const RETIRED_PROVIDER_IDS = new Set([
   'cherryai',
   'cherryai-subscription',
+  'cherryin',
   'cephalon',
   'github',
   'hunyuan',

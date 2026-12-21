@@ -13,8 +13,8 @@ import type {
 } from '@shared/types/skillMarketplace'
 import { normalizeSubscriptionUrl, skillInstallIdentity } from '@shared/utils/skillSubscription'
 
-import { downloadSkillPackage } from './cherrySkillMarketplace'
 import { safeRemoveDirectory } from './skillInstallArchive'
+import { downloadSkillPackage } from './skillPackageDownload'
 import { readSkillSubscription } from './skillSubscriptionCatalog'
 
 const SOURCES_KEY = 'ui.marketplace.skill_sources'

@@ -10,7 +10,6 @@ import { asSchema, generateText, jsonSchema, streamText, tool, wrapLanguageModel
 import { describe, expect, it } from 'vitest'
 import * as z from 'zod'
 
-import { createCherryIn } from '@cherrystudio/ai-sdk-provider'
 import { createAihubmix } from '@main/ai/provider/custom/aihubmix/aihubmixProvider'
 import { createNewApi } from '@main/ai/provider/custom/newapiProvider'
 import { createMcpInputSchema } from '@main/ai/tools/adapters/aiSdk/mcpSchema'
@@ -107,10 +106,10 @@ const ANTHROPIC_PROVIDER_CASES = [
     provider: 'cherryin',
     modelId: 'anthropic/claude-haiku-5.5',
     createModel: (fetch: typeof globalThis.fetch) =>
-      createCherryIn({
+      createNewApi({
         apiKey: 'test-key',
         endpointType: 'anthropic',
-        anthropicBaseURL: 'http://127.0.0.1:1',
+        baseURL: 'http://127.0.0.1:1',
         fetch
       })('anthropic/claude-haiku-5.5'),
     omitExamples: true
@@ -232,7 +231,7 @@ describe('toolSchemaCompatibilityFeature', () => {
       return captureFetch(url, init)
     }
     const model = wrapLanguageModel({
-      model: createCherryIn({ apiKey: 'test-key', endpointType: 'openai', fetch })('deepseek-v4-flash'),
+      model: createNewApi({ apiKey: 'test-key', endpointType: 'openai', fetch })('deepseek-v4-flash'),
       middleware: await getMiddleware({
         runtimeProviderId: 'cherryin-chat',
         endpointType: ENDPOINT_TYPE.OPENAI_CHAT_COMPLETIONS
@@ -1518,7 +1517,7 @@ describe('toolSchemaCompatibilityFeature', () => {
     }
     const modelId = 'google/gemini-4-argon'
     const model = wrapLanguageModel({
-      model: createCherryIn({ apiKey: 'test-key', endpointType: 'gemini', fetch })(modelId),
+      model: createNewApi({ apiKey: 'test-key', endpointType: 'gemini', fetch })(modelId),
       middleware: await getMiddleware({
         endpointType: ENDPOINT_TYPE.GOOGLE_GENERATE_CONTENT,
         runtimeProviderId: 'cherryin',

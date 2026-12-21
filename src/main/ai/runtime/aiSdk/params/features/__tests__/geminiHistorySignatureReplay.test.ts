@@ -9,13 +9,13 @@ import {
 import { describe, expect, it } from 'vitest'
 
 import type { AiRequestContext } from '@cherrystudio/ai-core'
-import { createCherryIn } from '@cherrystudio/ai-sdk-provider'
 import type { CherryUIMessage } from '@shared/data/types/message'
 import { ENDPOINT_TYPE, type UniqueModelId } from '@shared/data/types/model'
 
 import { makeModel } from '../../../../../__tests__/fixtures'
 import { toModelMessages } from '../../../../../messages/messageRules'
 import { captureWithFetch } from '../../../../../provider/custom/__tests__/boundary/captureRequest'
+import { createNewApi } from '../../../../../provider/custom/newapiProvider'
 import { collectFromFeatures } from '../../collectFromFeatures'
 import type { RequestScope } from '../../scope'
 import { INTERNAL_FEATURES } from '../internalFeatures'
@@ -28,9 +28,9 @@ async function geminiMiddleware(target: UniqueModelId, baseURL: string, history:
   const scope = {
     replayRouteId: `${target}:${baseURL}`,
     request: { conversation: { id: 'test', topicId: 'test' }, messages: history },
-    model: makeModel({ id: target, apiModelId: modelId, providerId: 'cherryin' }),
+    model: makeModel({ id: target, apiModelId: modelId, providerId: 'new-api' }),
     endpointType: ENDPOINT_TYPE.GOOGLE_GENERATE_CONTENT,
-    sdkConfig: { providerId: 'cherryin', modelId, providerSettings: { geminiBaseURL: baseURL } }
+    sdkConfig: { providerId: 'new-api', modelId, providerSettings: { baseURL: baseURL } }
   } as RequestScope
   const features = INTERNAL_FEATURES.filter((feature) => feature.name === 'conversation-state-replay')
   const { modelAdapters } = collectFromFeatures(scope, features)
@@ -87,7 +87,7 @@ async function captureGeminiReplay(
 
   const prompt = await convertToModelMessages(history)
   return captureWithFetch((fetch) => {
-    const model = createCherryIn({ apiKey: 'test', endpointType: 'gemini', fetch })(modelId)
+    const model = createNewApi({ apiKey: 'test', endpointType: 'gemini', fetch })(modelId)
     return generateText({
       model: wrapLanguageModel({ model, middleware: middlewares }),
       messages: prompt,
@@ -103,7 +103,7 @@ describe('Gemini history signature replay', () => {
     const modelId = FLASH.slice('cherryin::'.length)
     const modelAt = async (baseURL: string, fetch: typeof globalThis.fetch, history?: CherryUIMessage[]) =>
       wrapLanguageModel({
-        model: createCherryIn({ apiKey: 'fixture', geminiBaseURL: baseURL, endpointType: 'gemini', fetch })(modelId),
+        model: createNewApi({ apiKey: 'fixture', baseURL: baseURL, endpointType: 'gemini', fetch })(modelId),
         middleware: await geminiMiddleware(FLASH, baseURL, history)
       })
     const parts = [

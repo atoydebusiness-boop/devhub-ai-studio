@@ -62,9 +62,6 @@ export class ProviderModelIndex {
       this.overridesByProvider.set(pm.providerId, providerOffers)
       if (pm.apiModelId) this.overrideByApiKey.set(`${pm.providerId}::${pm.apiModelId}`, pm)
 
-      // Canonical fallback can reuse metadata from the standard CherryIN offer.
-      if (pm.providerId === 'cherryin' && pm.apiModelId && pm.pricing && providerOfferCanonicalPriority(pm) < 2)
-        continue
       const key = `${pm.providerId}::${pm.modelId}`
       if (prefersCanonicalOffer(pm, this.overrideByKey.get(key))) {
         this.overrideByKey.set(key, pm)
@@ -95,10 +92,7 @@ export class ProviderModelIndex {
     const exact = this.overrideByApiKey.get(key)
     if (exact) return exact
 
-    const fallback = this.findModelOverride(providerId, modelId, key)
-    if (fallback?.providerId !== 'cherryin' || !fallback.apiModelId || !fallback.pricing) return fallback
-    if (modelId.includes('/')) return null
-    return { ...fallback, apiModelId: undefined, pricing: undefined }
+    return this.findModelOverride(providerId, modelId, key)
   }
 
   private findModelOverride(providerId: string, modelId: string, key: string): ProviderModelOverride | null {

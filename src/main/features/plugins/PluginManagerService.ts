@@ -54,12 +54,10 @@ import { type ParsedPluginPackage, parsePluginPackage } from './package/parser'
 import { type FetchedPluginSource, fetchPluginArchiveBuffer, fetchPluginSource } from './package/sourceFetcher'
 import { applyPluginMcpProjectionTx } from './projection/mcpProjector'
 import { type PluginSkillProjectionOverride, preparePluginSkillsProjection } from './projection/skillProjector'
-import { createMarketplacePreview, getMarketplaceSkill } from './skills/cherrySkillMarketplace'
 import {
   applyLegacySkillRemoteUpdate,
   checkLegacySkillRemoteUpdate,
   importSystemSkill,
-  installMarketplaceSkill,
   installFetchedSkill,
   installRemoteSkill,
   installSkillFromDirectory,
@@ -373,11 +371,6 @@ export class PluginManagerService extends BaseService {
   private readonly pendingPreviews = new Map<string, PendingPreview>()
   private readonly verifiedUiPackages = new Map<string, PackageDigest & { raw: string }>()
   private readonly metadataCache = new Map<string, CachedPackageMetadata>()
-  private readonly marketplacePreview = createMarketplacePreview()
-  private readonly marketplaceInstalls = new Map<
-    string,
-    { selection: string; task: Promise<MarketplaceInstallResult> }
-  >()
 
   private async mountBuiltin(mod: ServerPluginModule): Promise<void> {
     const registry = application.get('PluginRegistryService')
@@ -415,7 +408,6 @@ export class PluginManagerService extends BaseService {
     for (const mod of builtins) this.broadcastStateChanged(builtinSummary(mod))
     this.registerInterval(() => {
       this.skillRepositoryCheckout.expire()
-      this.marketplacePreview.expire()
       void this.expirePendingPreviews()
     }, PREVIEW_SWEEP_INTERVAL_MS)
   }
@@ -426,7 +418,6 @@ export class PluginManagerService extends BaseService {
 
   protected async onDestroy(): Promise<void> {
     await this.skillRepositoryCheckout.clear()
-    await this.marketplacePreview.clear()
     this.verifiedUiPackages.clear()
     this.metadataCache.clear()
     const entries = [...this.pendingPreviews.values()]
@@ -661,24 +652,6 @@ export class PluginManagerService extends BaseService {
 
   async importSystemSkill(options: SkillImportSystemOptions): Promise<InstalledSkill> {
     return importSystemSkill(this, options)
-  }
-
-  getMarketplaceSkillDetail(id: string) {
-    return getMarketplaceSkill(id, this.marketplacePreview)
-  }
-
-  installMarketplaceSkill(id: string, memberPaths?: string[]): Promise<MarketplaceInstallResult> {
-    const selection = JSON.stringify(memberPaths?.toSorted() ?? null)
-    const pending = this.marketplaceInstalls.get(id)
-    if (pending)
-      return pending.selection === selection
-        ? pending.task
-        : Promise.reject(new Error('Another selection is being installed'))
-    const task = installMarketplaceSkill(this, id, memberPaths, this.marketplacePreview).finally(() => {
-      this.marketplaceInstalls.delete(id)
-    })
-    this.marketplaceInstalls.set(id, { selection, task })
-    return task
   }
 
   async installSubscriptionSkill(skill: MarketplaceSkillDetail): Promise<MarketplaceInstallResult> {

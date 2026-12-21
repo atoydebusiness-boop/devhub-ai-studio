@@ -14,8 +14,7 @@ import type {
   SkillSubscriptionSource,
   SkillSubscriptionSnapshot,
   MarketplaceInstallResult,
-  MarketplaceSkillDetail,
-  MarketplaceSkillPage
+  MarketplaceSkillDetail
 } from '@shared/types/skillMarketplace'
 
 import { defineRoute } from '../define'
@@ -57,14 +56,6 @@ export const skillRequestSchemas = {
     input: z.object({ skillId: z.string().min(1) }),
     output: uint8ArraySchema
   }),
-  'skill.marketplace.list': defineRoute({
-    input: z.object({ offset: z.number().int().nonnegative(), limit: z.number().int().min(1).max(100) }),
-    output: z.custom<MarketplaceSkillPage>()
-  }),
-  'skill.marketplace.detail': defineRoute({
-    input: z.object({ id: z.string().min(1) }),
-    output: z.custom<MarketplaceSkillDetail>()
-  }),
   'skill.marketplace.scan_repo': defineRoute({
     input: z.object({ repository: z.string(), registry: RepositorySkillRegistrySchema }),
     output: z.array(z.object({ name: z.string(), description: z.string().optional(), installSource: z.string() }))
@@ -72,10 +63,6 @@ export const skillRequestSchemas = {
   'skill.marketplace.install_repo': defineRoute({
     input: z.object({ installSources: z.array(z.string()).min(1) }),
     output: z.array(z.object({ installSource: z.string(), error: z.string() }))
-  }),
-  'skill.marketplace.install': defineRoute({
-    input: z.object({ id: z.string().min(1), memberPaths: z.array(z.string().min(1)).nonempty().optional() }),
-    output: z.custom<MarketplaceInstallResult>()
   }),
   'skill.install': defineRoute({
     input: z.object({ installSource: z.string() }),

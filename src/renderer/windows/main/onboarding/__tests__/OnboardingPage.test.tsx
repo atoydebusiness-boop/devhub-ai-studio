@@ -17,7 +17,6 @@ import { LATEST_PRIVACY_POLICY_VERSION } from '@shared/utils/constants'
 
 const addApiKeyMock = vi.fn()
 const updateProviderMock = vi.fn()
-const oauthWithCherryInMock = vi.fn()
 const syncProviderModelsMock = vi.fn()
 const toastSuccessMock = vi.fn()
 const toastErrorMock = vi.fn()
@@ -114,11 +113,6 @@ vi.mock('@renderer/hooks/useModel', () => ({
   useModels: () => ({ models: enabledModelsMock, isLoading: false })
 }))
 
-vi.mock('@renderer/services/oauth', async (importOriginal) => ({
-  ...(await importOriginal<object>()),
-  oauthWithCherryIn: (...args: unknown[]) => oauthWithCherryInMock(...args)
-}))
-
 vi.mock('@renderer/services/toast', () => ({
   toast: {
     success: (...args: unknown[]) => toastSuccessMock(...args),
@@ -191,10 +185,9 @@ describe('OnboardingPage', () => {
     }
     MockUsePreferenceUtils.resetMocks()
     i18nMock.changeLanguage.mockResolvedValue(undefined)
-    oauthWithCherryInMock.mockResolvedValue('sk-test')
     addApiKeyMock.mockResolvedValue(undefined)
     updateProviderMock.mockResolvedValue(undefined)
-    syncProviderModelsMock.mockResolvedValue([{ id: 'cherryin::gpt-4o-mini', providerId: 'cherryin', isEnabled: true }])
+    syncProviderModelsMock.mockResolvedValue([{ id: 'devhub::gpt-4o-mini', providerId: 'devhub', isEnabled: true }])
     dataApiMocks.get.mockImplementation(async (path: string) => {
       if (path === '/assistants') return { items: [], total: 0 }
       if (path === '/agents') return { items: [], total: 0 }
@@ -734,13 +727,12 @@ describe('OnboardingPage', () => {
     const user = userEvent.setup()
     render(<OnboardingPage />)
 
-    await user.click(screen.getByRole('button', { name: 'onboarding.welcome.login_cherryin' }))
+    await user.click(screen.getByRole('button', { name: 'onboarding.welcome.login_devhub' }))
 
     expect(cloudMocks.ipcRequest).toHaveBeenCalledWith(
       'system.shell.open_external_website',
       'https://devhubbrasil.com/console'
     )
     expect(await screen.findByTestId('provider-settings')).toBeInTheDocument()
-    expect(oauthWithCherryInMock).not.toHaveBeenCalled()
   })
 })

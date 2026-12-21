@@ -31,8 +31,8 @@ export function SkillSourceMenu({
   refreshing,
   active
 }: {
-  sourceId: string | null
-  onSelect: (id: string | null) => void
+  sourceId: string
+  onSelect: (id: string) => void
   onRefresh: () => void
   refreshing: boolean
   active: boolean
@@ -52,12 +52,8 @@ export function SkillSourceMenu({
     },
     []
   )
-  const sourceLabel = (id: string | null) =>
-    id === null
-      ? t('marketplace.curated')
-      : id === 'claude-plugins.dev'
-        ? 'claude-plugins'
-        : (sources.find((source) => source.id === id)?.name ?? id)
+  const sourceLabel = (id: string) =>
+    id === 'claude-plugins.dev' ? 'claude-plugins' : (sources.find((source) => source.id === id)?.name ?? id)
   const currentLabel = sourceLabel(sourceId)
   return (
     <div className="flex shrink-0 items-center gap-1">
@@ -75,9 +71,9 @@ export function SkillSourceMenu({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-56">
-          <DropdownMenuRadioGroup value={sourceId ?? ''} onValueChange={(value) => onSelect(value || null)}>
-            {[null, ...SKILL_REGISTRY_SOURCES, ...sources.map((source) => source.id)].map((id) => (
-              <DropdownMenuRadioItem key={id ?? ''} value={id ?? ''}>
+          <DropdownMenuRadioGroup value={sourceId} onValueChange={onSelect}>
+            {[...SKILL_REGISTRY_SOURCES, ...sources.map((source) => source.id)].map((id) => (
+              <DropdownMenuRadioItem key={id} value={id}>
                 <span className="truncate">{sourceLabel(id)}</span>
               </DropdownMenuRadioItem>
             ))}
@@ -144,7 +140,7 @@ export function SkillSourceMenu({
             setRemoving(true)
             try {
               await ipcApi.request('skill.subscription.remove', { sourceId: removeId })
-              if (sourceId === removeId) onSelect(null)
+              if (sourceId === removeId) onSelect('skills.sh')
               setRemoveId(null)
               return true
             } catch {

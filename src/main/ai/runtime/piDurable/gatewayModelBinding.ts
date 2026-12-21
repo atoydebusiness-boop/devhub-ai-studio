@@ -91,8 +91,6 @@ export async function createPiGatewayModelBinding(
   const [{ InMemoryCredentialStore, createAssistantMessageEventStream }, { ModelRuntime }, streamSimple] =
     await Promise.all([loadPiAi(), loadPiSdk(), loadPiApiStreamSimple(api)])
   const compat: Record<string, unknown> = {
-    // CherryIN can omit the signature delta on thinking blocks that must be replayed.
-    ...(provider.id === 'cherryin' && api === 'anthropic-messages' ? { allowEmptySignature: true } : {}),
     // Cherry's endpoint capability overrides pi's always-true stream usage inference
     // (pi-ai `supportsUsageInStreaming !== false` sends `stream_options.include_usage`).
     // `stream_options` is chat-completions-only; Responses never carries it.

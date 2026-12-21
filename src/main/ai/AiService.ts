@@ -16,7 +16,6 @@ import {
   RetryError,
   TypeValidationError
 } from 'ai'
-import { isPlainObject } from 'es-toolkit'
 import type { Metadata } from 'sharp'
 
 import { application } from '@application'
@@ -82,7 +81,7 @@ import {
   isRerankModel
 } from '@shared/utils/model'
 import { isExternalCliProvider, isOllamaProvider } from '@shared/utils/provider'
-import { CHERRYIN_GEMINI_MODALITY_VERSION, getDefaultProviderBilling } from '@shared/utils/providerBillingDefaults'
+import { getDefaultProviderBilling } from '@shared/utils/providerBillingDefaults'
 
 import { createAiUsagePlugin } from './hooks/billingHook'
 import { resolveAttachmentBudget } from './messages/attachmentBudget'
@@ -137,12 +136,6 @@ import type {
   InProcessUsageContext,
   ListModelsRequest
 } from './types'
-import {
-  computeCherryInGeminiModalityCost,
-  computeCherryInOpenAIImageCost,
-  readNativeGeminiTokenUsage,
-  readOpenAIImageTokenUsage
-} from './utils/cherryinModalityPricing'
 import { installProviderUserAgentInterceptor } from './utils/customFetch'
 import { type SplitImageParams, splitParamValues } from './utils/imageOptions'
 import { withMaskedGoogleInlineLimit } from './utils/maskedGoogleInlineLimit'
@@ -289,47 +282,13 @@ function createCaptureContext(input: {
 }
 
 function imageUsageToRecord(
-  event: Extract<RuntimeProviderCallEvent, { modality: 'image' }>,
-  context: AiUsageCaptureContext,
-  hasInputImages: boolean
+  event: Extract<RuntimeProviderCallEvent, { modality: 'image' }>
 ): Pick<RecordAiInvocationInput, 'usage' | 'localEstimate'> {
-  const billing = context.pricingSnapshot?.billing
-  if (billing?.ruleVersion === CHERRYIN_GEMINI_MODALITY_VERSION) {
-    const metadata: unknown = event.providerMetadata?.google
-    const usage = isPlainObject(metadata) ? readNativeGeminiTokenUsage(metadata.usageMetadata) : undefined
-    if (usage) {
-      return {
-        usage: {
-          inputTokens: usage.input,
-          outputTokens: usage.output,
-          totalTokens: usage.output === undefined ? undefined : usage.input + usage.output,
-          reasoningTokens: usage.reasoning,
-          cacheReadTokens: usage.cached,
-          noCacheTokens: usage.input - usage.cached
-        },
-        localEstimate: computeCherryInGeminiModalityCost(context.modelId, usage.raw, billing.multiplier ?? 1) ?? null
-      }
-    }
-  } else {
-    const metadata: unknown = event.providerMetadata?.openaiCompatible
-    const usage = isPlainObject(metadata) ? readOpenAIImageTokenUsage(metadata.usage) : undefined
-    if (usage) {
-      return {
-        usage: {
-          inputTokens: usage.input,
-          outputTokens: usage.output,
-          totalTokens: usage.total,
-          cacheReadTokens: usage.cached,
-          noCacheTokens: usage.input - usage.cached
-        },
-        localEstimate: computeCherryInOpenAIImageCost(usage, hasInputImages, context.pricingSnapshot)
-      }
-    }
-  }
+  void event
   return { usage: event.usage }
 }
 
-function createProviderCallHandler(context: AiUsageCaptureContext, hasInputImages = false): RuntimeProviderCallHandler {
+function createProviderCallHandler(context: AiUsageCaptureContext): RuntimeProviderCallHandler {
   return (event: RuntimeProviderCallEvent) => {
     aiUsageRecordService.recordInvocation({
       requestId: event.requestId,
@@ -341,7 +300,7 @@ function createProviderCallHandler(context: AiUsageCaptureContext, hasInputImage
       ...(event.modality === 'image'
         ? {
             imageCount: event.imageCount,
-            ...imageUsageToRecord(event, context, hasInputImages)
+            ...imageUsageToRecord(event)
           }
         : {}),
       metrics: event.metrics,
@@ -518,8 +477,8 @@ function resolveEffectiveNanoBanana3ImageSize(
     const value = imageConfig?.imageSize
     return typeof value === 'string' ? value : undefined
   }
-  if (wireProviderId === 'cherryin' || wireProviderId === 'cherryin-chat' || wireProviderId === 'aihubmix') {
-    const bag = providerOptions[wireProviderId === 'cherryin-chat' ? 'cherryin' : wireProviderId]
+  if (wireProviderId === 'aihubmix') {
+    const bag = providerOptions[wireProviderId]
     const value = bag?.imageResolution ?? bag?.imageSize ?? bag?.image_size ?? bag?.resolution
     return typeof value === 'string' ? value : undefined
   }
@@ -561,7 +520,7 @@ function isEffectiveNanoBanana3Upscale8k(
   if (primaryOptionsKey === 'vertex') return isNanoBanana3Upscale8kTier(readImageConfigSize(bag))
 
   const googleSize = readImageConfigSize(providerOptions.google)
-  if (primaryOptionsKey === 'aihubmix' || primaryOptionsKey === 'cherryin') {
+  if (primaryOptionsKey === 'aihubmix') {
     return isNanoBanana3Upscale8kTier(
       bag?.imageResolution ?? bag?.imageSize ?? bag?.image_size ?? bag?.resolution ?? googleSize
     )
@@ -1652,7 +1611,7 @@ export class AiService extends BaseService {
         sdkConfig.providerSettings,
         {
           ...imageParams,
-          onProviderCallStart: () => createProviderCallHandler(imageUsageContext(), Boolean(inputImages?.length))
+          onProviderCallStart: () => createProviderCallHandler(imageUsageContext())
         }
       ).catch((error: unknown) => {
         if (signal?.aborted) throw error

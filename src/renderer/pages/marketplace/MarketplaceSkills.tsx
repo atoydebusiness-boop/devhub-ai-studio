@@ -9,7 +9,7 @@ import { toast } from '@renderer/services/toast'
 import { githubRepository } from '@renderer/utils/skillSourceAvatar'
 import type { PluginInstallPreview } from '@shared/ipc/schemas/plugin'
 import type { MarketplaceSkill } from '@shared/types/skillMarketplace'
-import { localizeMarketplaceText } from '@shared/utils/cherrySkillMarketplace'
+import { localizeMarketplaceText } from '@shared/utils/skillMarketplace'
 
 import {
   MarketplaceDetailBody,
@@ -211,10 +211,9 @@ export function MarketplaceSkills({
   )
 
   const handleInstall = useCallback(
-    async (skill: MarketplaceSkill, memberPaths?: string[]) => {
+    async (skill: MarketplaceSkill) => {
       if (!isGithubPluginPackage?.(skill)) {
-        if (memberPaths) await mutateSkill(skill, 'install', undefined, memberPaths)
-        else await mutateSkill(skill, 'install')
+        await mutateSkill(skill, 'install')
         return
       }
       if (
@@ -560,7 +559,6 @@ export function MarketplaceSkills({
       )}
       <MarketplaceSkillDialog
         key={selected?.id}
-        onMembers={market.rememberMembers}
         installedPaths={currentSkill ? new Set(installedMembers(currentSkill).map((m) => m.path)) : undefined}
         skill={currentSkill}
         open={detailOpen && active}
@@ -583,7 +581,7 @@ export function MarketplaceSkills({
         }
         installedLoading={installedUnavailable}
         failures={selected ? (failures[selected.id] ?? []) : []}
-        onInstall={(skill, paths) => void handleInstall(skill, paths)}
+        onInstall={(skill) => void handleInstall(skill)}
       />
       <ConfirmDialog
         contentClassName="max-h-[90vh]"

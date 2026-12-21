@@ -8,7 +8,7 @@ import { useSkillMemberSelection } from '@renderer/hooks/useSkills'
 import { ipcApi } from '@renderer/ipc'
 import { openExternalWebsite } from '@renderer/services/website'
 import type { MarketplaceInstallResult, MarketplaceSkill } from '@shared/types/skillMarketplace'
-import { localizeMarketplaceText } from '@shared/utils/cherrySkillMarketplace'
+import { localizeMarketplaceText } from '@shared/utils/skillMarketplace'
 
 import {
   SkillMemberRow,
@@ -35,7 +35,6 @@ type Props = {
   installedLoading: boolean
   failures: MarketplaceInstallResult['failed']
   installedPaths?: ReadonlySet<string>
-  onMembers?: (skill: MarketplaceSkill) => void
   onInstall: (skill: MarketplaceSkill, memberPaths?: string[]) => void
 }
 
@@ -53,7 +52,6 @@ export function MarketplaceSkillDialog({
   installedLoading,
   failures,
   installedPaths,
-  onMembers,
   onInstall
 }: Props) {
   const { t, i18n } = useTranslation()
@@ -67,23 +65,15 @@ export function MarketplaceSkillDialog({
     isLoading,
     mutate
   } = useSWR(
-    open && skill && fetchDetail
-      ? skill.subscription
-        ? ['skill.subscription.detail', skill.subscription.sourceId, skill.id]
-        : ['skill.marketplace.detail', skill.id]
+    open && skill?.subscription && fetchDetail
+      ? ['skill.subscription.detail', skill.subscription.sourceId, skill.id]
       : null,
-    () =>
-      skill!.subscription
-        ? ipcApi.request('skill.subscription.detail', { sourceId: skill!.subscription.sourceId, itemId: skill!.id })
-        : ipcApi.request('skill.marketplace.detail', { id: skill!.id }),
+    () => ipcApi.request('skill.subscription.detail', { sourceId: skill!.subscription!.sourceId, itemId: skill!.id }),
     {
       revalidateOnFocus: false,
       shouldRetryOnError: false,
       onSuccess: (result) => {
-        if (!skill?.subscription) {
-          onMembers?.(result)
-          return
-        }
+        if (!skill?.subscription) return
         const { id, members, membersKnown, isCollection } = result
         void mutateCache<MarketplaceSkill[]>(
           ['skill.subscription.catalog', skill.subscription.sourceId],
@@ -97,7 +87,7 @@ export function MarketplaceSkillDialog({
   const item = detail ?? skill
   const text = (value: { en: string; zh: string | null }) => localizeMarketplaceText(value, i18n.language)
   const installed = installedComplete ?? (item.members.length > 0 && installedCount === item.members.length)
-  const collection = fetchDetail && !item.subscription && item.isCollection
+  const collection = fetchDetail && item.isCollection
   const selectable = collection && item.membersKnown && item.members.length > 0
   const available = selectable ? item.members.filter((m) => !installedPaths?.has(m.path)) : []
   const paths = available.filter((m) => selected.has(m.path)).map((m) => m.path)

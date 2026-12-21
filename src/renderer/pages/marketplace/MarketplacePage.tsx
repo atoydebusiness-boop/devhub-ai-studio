@@ -46,9 +46,8 @@ export default function MarketplacePage() {
   const { mcpView, mcpProvider, source: searchSource, type: searchType } = searchParams
   const normalizedSearchType = searchType && searchType !== 'all' ? searchType : undefined
   const resourceType: MarketplaceResourceType = mcpView || mcpProvider ? 'mcp' : (normalizedSearchType ?? 'skill')
-  const normalizedSearchSource =
-    searchSource === undefined ? undefined : searchSource === 'curated' ? null : searchSource
-  const [localSourceId, setLocalSourceId] = useState<string | null>(normalizedSearchSource ?? null)
+  const normalizedSearchSource = searchSource === undefined || searchSource === 'curated' ? 'skills.sh' : searchSource
+  const [localSourceId, setLocalSourceId] = useState<string>(normalizedSearchSource)
   const sourceId = normalizedSearchSource !== undefined ? normalizedSearchSource : localSourceId
   const [queries, setQueries] = useState<Record<MarketplaceResourceType, string>>({
     skill: '',
@@ -65,17 +64,17 @@ export default function MarketplacePage() {
       replace: true
     })
   }
-  const selectSkillSource = (next: string | null) => {
+  const selectSkillSource = (next: string) => {
     setLocalSourceId(next)
     void navigate({
       to: '/app/marketplace',
-      search: next ? { type: 'skill', source: next } : {},
+      search: { type: 'skill', source: next },
       replace: true
     })
   }
   const query = queries[resourceType]
   const deferredQuery = useDeferredValue(query)
-  const skillSourceId = resourceType === 'skill' ? sourceId : null
+  const skillSourceId = resourceType === 'skill' ? sourceId : 'skills.sh'
   const registrySource = SKILL_REGISTRY_SOURCES.find((source) => source === skillSourceId) ?? null
   const skills = useMarketplace(registrySource ? null : skillSourceId, !registrySource && resourceType === 'skill')
   const agents = useAgentCatalogPresets({ enabled: resourceType === 'agent' })
@@ -88,7 +87,7 @@ export default function MarketplacePage() {
       ),
     [skills.catalog.data]
   )
-  const curatedSkillCategory = !skillSourceId && skillCategories.order.includes(skillCategory) ? skillCategory : ''
+  const curatedSkillCategory = skillCategories.order.includes(skillCategory) ? skillCategory : ''
   const assistants = useAssistantCatalogPresets({
     enabled: resourceType === 'agent'
   })
@@ -205,9 +204,7 @@ export default function MarketplacePage() {
       <main className="@container flex min-h-0 min-w-0 flex-1 flex-col">
         {resourceType === 'skill' ? (
           <MarketplaceFilterBar>
-            {skillSourceId ? (
-              <div className="-ms-2.5 flex min-w-0 items-center">{skillSourceMenu}</div>
-            ) : (
+            {
               <MarketplaceCategoryFilter
                 className="-ms-2.5"
                 leading={skillSourceMenu}
@@ -218,7 +215,7 @@ export default function MarketplacePage() {
                   MARKETPLACE_CATEGORY_KEYS[domain] ? t(MARKETPLACE_CATEGORY_KEYS[domain]) : domain
                 }
               />
-            )}
+            }
           </MarketplaceFilterBar>
         ) : resourceType === 'mcp' ? (
           <MarketplaceFilterBar>

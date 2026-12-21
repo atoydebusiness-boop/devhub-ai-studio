@@ -468,3 +468,7 @@ export async function searchSkillMarketplaces(
     return true
   })
 }
+
+export function localizeMarketplaceText(value: { en: string; zh: string | null }, language: string): string {
+  return (language.toLowerCase().startsWith('zh') ? value.zh || value.en : value.en || value.zh) || ''
+}

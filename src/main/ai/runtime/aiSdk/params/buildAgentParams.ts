@@ -488,7 +488,6 @@ export interface ResponsesInstructionsTarget {
 const OPENAI_RESPONSES_ADAPTER_PROVIDER_IDS: ReadonlySet<string> = new Set([
   'openai',
   'azure-responses',
-  'cherryin',
   'newapi',
   'aihubmix'
 ])

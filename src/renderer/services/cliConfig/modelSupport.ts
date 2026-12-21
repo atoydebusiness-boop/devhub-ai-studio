@@ -16,7 +16,7 @@ import {
  * Aggregators fronting Gemini behind a non-Gemini provider type, surfaced
  * here so Gemini-compatible CLIs can select them despite lacking a Gemini endpoint.
  */
-const GEMINI_AGGREGATOR_PROVIDERS = new Set(['aihubmix', 'dmxapi', 'new-api', 'cherryin'])
+const GEMINI_AGGREGATOR_PROVIDERS = new Set(['aihubmix', 'dmxapi', 'new-api'])
 
 const hasEndpoint = (p: Provider, type: EndpointType): boolean => Boolean(p.endpointConfigs?.[type]?.baseUrl)
 const hasAnthropic = (p: Provider): boolean => hasEndpoint(p, ENDPOINT_TYPE.ANTHROPIC_MESSAGES)

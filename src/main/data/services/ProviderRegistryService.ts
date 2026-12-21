@@ -550,7 +550,7 @@ export function mergePresetModel(
 function mergeCatalogPricing(base: ProtoModelConfig['pricing'], override: ProtoProviderModelOverride | null) {
   const offer = override?.pricing
   if (!offer) return base
-  if (!base || override.providerId === 'cherryin') return offer
+  if (!base) return offer
 
   // Free offers and different currencies cannot inherit the base model's cache rates or tiers.
   const free = offer.input?.perMillionTokens === 0 && offer.output?.perMillionTokens === 0

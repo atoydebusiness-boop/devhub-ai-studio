@@ -152,8 +152,6 @@ export function resolveProviderOptionsKey(
     case 'github-copilot-openai-compatible':
     case 'openai-compatible':
       return context?.actualProviderId ?? providerId
-    case 'cherryin':
-    case 'cherryin-chat':
     case 'newapi':
     case 'aihubmix':
     case SystemProviderIds.dmxapi:
@@ -161,7 +159,7 @@ export function resolveProviderOptionsKey(
       if (context?.endpointType === ENDPOINT_TYPE.ANTHROPIC_MESSAGES) return 'anthropic'
       if (context?.endpointType === ENDPOINT_TYPE.GOOGLE_GENERATE_CONTENT) return 'google'
       if (context?.endpointType === ENDPOINT_TYPE.OPENAI_RESPONSES) return 'openai'
-      return providerId === 'cherryin-chat' ? SystemProviderIds.cherryin : providerId
+      return providerId
     default:
       return providerId
   }
