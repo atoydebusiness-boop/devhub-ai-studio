@@ -1,0 +1,129 @@
+name: DevHub AI Studio build (teste)
+
+# Build manual do DevHub AI Studio. Nada aqui publica release oficial:
+# os instaladores saem como artefatos da run, sem assinatura de código.
+# Disparo: workflow_dispatch (escolhendo a plataforma) ou push em branch
+# build/** (gera só o Windows x64, para teste rápido).
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Plataforma para compilar
+        type: choice
+        options: [windows, macos, linux, all]
+        default: windows
+  push:
+    branches: ["build/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devhub-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Windows x64 (instalador + portable)
+    if: github.event_name == 'push' || inputs.platform == 'windows' || inputs.platform == 'all'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v5
+      - name: Caminho do store pnpm
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+      - name: Cache pnpm
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+      - name: Compilar e empacotar (sem publicar, sem assinar)
+        shell: bash
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+          ELECTRON_BUILDER_7Z_FILTER: BCJ
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          pnpm run build
+          pnpm exec electron-builder --win --x64 --publish never
+          ls -la dist/*.exe
+      - uses: actions/upload-artifact@v7
+        with:
+          name: devhub-ai-studio-windows-x64
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    name: macOS (Intel + Apple Silicon)
+    if: github.event_name == 'workflow_dispatch' && (inputs.platform == 'macos' || inputs.platform == 'all')
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v5
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+      - name: Compilar e empacotar (sem publicar, sem assinar/notarizar)
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          pnpm run build
+          pnpm exec electron-builder --mac --arm64 --x64 --publish never
+          ls -la dist/*.dmg dist/*.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: devhub-ai-studio-macos
+          path: |
+            dist/*.dmg
+            dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux x64 (AppImage + DEB)
+    if: github.event_name == 'workflow_dispatch' && (inputs.platform == 'linux' || inputs.platform == 'all')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v5
+      - name: Dependências do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm libglib2.0-dev libgdk-pixbuf-2.0-dev libevdev-dev libxtst-dev libx11-dev libxfixes-dev libwayland-dev
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+      - name: Compilar e empacotar (sem publicar)
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          pnpm run build
+          pnpm exec electron-builder --linux --x64 --publish never
+          ls -la dist/*.AppImage dist/*.deb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: devhub-ai-studio-linux-x64
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: error
+          retention-days: 14
