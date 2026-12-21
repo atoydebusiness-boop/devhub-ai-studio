@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto'
 import { access, link, mkdir, mkdtemp, readdir, readFile, rm, symlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -13,14 +12,7 @@ import { agentSessionMessageService } from '@data/services/AgentSessionMessageSe
 import { agentSessionService } from '@data/services/AgentSessionService'
 import { messageService } from '@data/services/MessageService'
 import { topicService } from '@data/services/TopicService'
-import {
-  applyHttpTrace,
-  beginProviderExchangeAttempt,
-  createHttpTraceFetch,
-  finishProviderExchangeAttempt,
-  readFailedHttpTrace
-} from '@main/ai/observability'
-import { DataApiErrorFactory } from '@shared/data/api/errors'
+import { readFailedHttpTrace } from '@main/ai/observability'
 import { diagnosticsErrorCodes } from '@shared/ipc/errors/diagnostics'
 
 import type {
@@ -38,11 +30,6 @@ const electronMocks = vi.hoisted(() => ({
   showSaveDialog: vi.fn()
 }))
 
-const uploadMocks = vi.hoisted(() => ({
-  fetchStatus: vi.fn(),
-  upload: vi.fn()
-}))
-
 vi.mock('electron', () => ({
   app: {
     getLocale: electronMocks.getLocale,
@@ -53,9 +40,6 @@ vi.mock('electron', () => ({
   dialog: { showSaveDialog: electronMocks.showSaveDialog }
 }))
 
-vi.mock('../CherryDiagnosticUploadClient', () => ({
-  cherryDiagnosticUploadClient: uploadMocks
-}))
 vi.mock('@data/services/AgentSessionMessageService', () => ({
   agentSessionMessageService: {
     getSessionMessage: vi.fn(),
@@ -118,15 +102,6 @@ function jsonlBytes(...entities: unknown[]): number {
   return entities.reduce<number>((bytes, entity) => bytes + Buffer.byteLength(`${JSON.stringify(entity)}\n`, 'utf8'), 0)
 }
 
-const REPORT_ID = 'opaque-report-id'
-const RETRY_REPORT_ID = 'opaque-retry-report-id'
-const uploadedResult = (reportId: string) => ({
-  reportId,
-  reportUrl: `https://api.cherry-ai.com/diagnostics/${reportId}`,
-  processingStatus: null,
-  historySaved: true,
-  status: 'uploaded'
-})
 const UPLOAD_INPUT = {
   description: '  Line one\nLine two  ',
   includeLogs: false,
@@ -198,7 +173,6 @@ describe('DiagnosticBundleService', () => {
     electronMocks.showSaveDialog.mockResolvedValue({ canceled: false, filePath: destination })
     electronMocks.getLocale.mockReturnValue('en-US')
     electronMocks.getVersion.mockReturnValue('2.0.0-test')
-    uploadMocks.upload.mockResolvedValue({ reportId: REPORT_ID, status: 'uploaded' })
   })
 
   afterEach(async () => {
@@ -215,12 +189,6 @@ describe('DiagnosticBundleService', () => {
     } finally {
       await zip.close()
     }
-  }
-
-  async function sha256(filePath: string): Promise<string> {
-    return createHash('sha256')
-      .update(await readFile(filePath))
-      .digest('hex')
   }
 
   async function getRetainedUploadPath(): Promise<string> {
@@ -722,192 +690,7 @@ describe('DiagnosticBundleService', () => {
     await expect(first).resolves.toEqual({ status: 'canceled' })
   })
 
-  it('uploads a bundle with the normalized description and returns the opaque report id unchanged', async () => {
-    let uploadedManifest: Record<string, unknown> | undefined
-    uploadMocks.upload.mockImplementationOnce(async ({ description, fileName, filePath: uploadPath }) => {
-      const zip = await readZip(uploadPath)
-      expect(zip.entries).toEqual(['diagnostics.json'])
-      uploadedManifest = JSON.parse(zip.contents['diagnostics.json'].toString())
-      expect(description).toBe('Line one\r\nLine two')
-      expect(fileName).toBe(path.basename(uploadPath))
-      return { reportId: REPORT_ID, status: 'uploaded' }
-    })
-    const service = new DiagnosticBundleService()
-
-    const result = await service.uploadBundle(UPLOAD_INPUT)
-
-    expect(result).toEqual(uploadedResult(REPORT_ID))
-    expect(uploadedManifest?.privacy).toMatchObject({ uploadedAutomatically: true })
-    expect(await readdir(appTempDir)).toEqual([])
-    expect(await readdir(downloadsDir)).toEqual([])
-  })
-
-  it.each([
-    { optIn: true, sameTopic: true, agent: false },
-    { optIn: true, sameTopic: true, agent: true },
-    { optIn: false, sameTopic: true, agent: false },
-    { optIn: true, sameTopic: false, agent: false },
-    { optIn: true, sameTopic: true, agent: false, staleAttempt: true },
-    { optIn: true, sameTopic: true, agent: false, oversizedExchangeBytes: 50 * 1024 * 1024 },
-    { optIn: true, sameTopic: true, agent: false, oversizedExchangeBytes: 50 * 1024 * 1024 - 1024 }
-  ])('packages only the opted-in error context (%o)', async (scenario) => {
-    const { optIn, sameTopic, agent, staleAttempt, oversizedExchangeBytes } = scenario
-    const now = Date.now()
-    const topicId = agent ? 'agent-session:session-1' : 'topic-1'
-    const contextId = agent ? 'session-1' : topicId
-    const messageId = 'failed-message'
-    const context = agent ? { sessionId: contextId } : { topicId: contextId }
-    const anchor = {
-      ...context,
-      id: messageId,
-      createdAt: new Date(now).toISOString(),
-      role: 'assistant',
-      status: 'error',
-      data: {
-        parts: [
-          {
-            type: 'data-error',
-            data: {
-              message: '400: {"error":{"message":"fixture"},"access_token":"persisted-fixture-secret"}',
-              stack: 'Error: Bearer persisted-fixture-secret' + (oversizedExchangeBytes ? '\n' + 'x'.repeat(2048) : ''),
-              responseBody: 'persisted-fixture-secret'
-            }
-          }
-        ]
-      }
-    }
-    const old = {
-      ...context,
-      id: 'old-parent',
-      createdAt: new Date(now - 48 * 60 * 60 * 1000).toISOString(),
-      role: 'user',
-      status: 'success',
-      data: { parts: [] }
-    }
-    const messages = [anchor, old]
-    vi.mocked(topicService.getById).mockReturnValue({ id: contextId } as never)
-    vi.mocked(agentSessionService.getById).mockReturnValue({ id: contextId } as never)
-    vi.mocked(messageService.getById).mockImplementation((id) => messages.find((message) => message.id === id) as never)
-    vi.mocked(agentSessionMessageService.getSessionMessage).mockImplementation((sessionId, id) => {
-      if (sessionId !== contextId) throw DataApiErrorFactory.notFound('Message', id)
-      return messages.find((message) => message.id === id) as never
-    })
-    vi.mocked(messageService.getBranchMessages).mockReturnValue({
-      items: [{ message: old }, { message: anchor }]
-    } as never)
-    vi.mocked(agentSessionMessageService.listSessionMessages).mockReturnValue({ items: messages } as never)
-
-    await mkdir(path.join(tracesDir, 'unrelated-topic'))
-    await writeFile(
-      path.join(tracesDir, 'unrelated-topic', 'trace'),
-      JSON.stringify({ startTime: now, inputs: 'unrelated' }) + '\n'
-    )
-    const logFile = `app.${formatLogDate(now)}.log`
-    await writeFile(
-      path.join(logsDir, logFile),
-      [
-        JSON.stringify({ level: 'debug', message: 'unrelated chat history', timestamp: new Date(now).toISOString() }),
-        JSON.stringify({ level: 'info', message: 'model request ended', timestamp: new Date(now).toISOString() })
-      ].join('\n') + '\n'
-    )
-
-    const attempt = beginProviderExchangeAttempt(topicId, messageId, String(now))
-    const settings = {
-      fetch: (async () => new Response('{"error":"provider failure"}', { status: 400 })) as typeof fetch
-    }
-    applyHttpTrace(settings, { topicId, attempt })
-    await (
-      await settings.fetch('http://localhost', { method: 'POST', body: '{"model":"test","apiKey":"credential"}' })
-    ).text()
-    if (oversizedExchangeBytes) {
-      await (
-        await settings.fetch('http://localhost', { method: 'POST', body: 'x'.repeat(oversizedExchangeBytes) })
-      ).text()
-    }
-    finishProviderExchangeAttempt(attempt, true)
-
-    if (staleAttempt) {
-      const newer = beginProviderExchangeAttempt(topicId, messageId, 'new-retry')
-      const fetch = createHttpTraceFetch(async () => new Response('retry B', { status: 400 }), {
-        topicId,
-        attempt: newer
-      })
-      await (await fetch('http://localhost', { method: 'POST', body: 'retry B input' })).text()
-      finishProviderExchangeAttempt(newer, true)
-    }
-    const attach = optIn && sameTopic
-    uploadMocks.upload.mockImplementationOnce(async ({ filePath }) => {
-      const zip = await readZip(filePath)
-      expect(zip.entries.some((name) => name.startsWith('traces/'))).toBe(false)
-      const manifest = JSON.parse(zip.contents['diagnostics.json'].toString())
-      if (oversizedExchangeBytes) {
-        const sourceBytes = Object.entries(zip.contents)
-          .filter(([name]) => /^(chats|incident|logs)\//.test(name))
-          .reduce((bytes, [, entry]) => bytes + entry.byteLength, 0)
-        expect(sourceBytes).toBeLessThanOrEqual(50 * 1024 * 1024)
-        expect(manifest.incidentContext.providerExchanges).toMatchObject({ status: 'included', omittedExchanges: 1 })
-        expect(manifest.warnings).toContain('size_limit_reached')
-        expect(JSON.parse(zip.contents['incident/trace.json'].toString()).spans).toHaveLength(1)
-      }
-      const log = zip.contents[`logs/${logFile}`].toString()
-      expect(log).toContain('model request ended')
-      expect(log).not.toContain('unrelated chat history')
-      if (attach) {
-        const messagesFile = agent ? 'chats/agent-session-messages.jsonl' : 'chats/messages.jsonl'
-        expect(zip.contents[messagesFile].toString()).not.toContain('persisted-fixture-secret')
-        const history = zip.contents[messagesFile]
-          .toString()
-          .trim()
-          .split('\n')
-          .map((line) => JSON.parse(line).id)
-        expect(history).toEqual([messageId, old.id])
-        if (staleAttempt) {
-          expect(zip.entries).not.toContain('incident/trace.json')
-          expect(manifest.incidentContext.providerExchanges.status).toBe('unavailable')
-        } else {
-          const payload = zip.contents['incident/trace.json'].toString()
-          expect(payload).toContain('provider failure')
-          expect(payload).toContain('<redacted>')
-          expect(payload).not.toContain('credential')
-          expect(manifest.incidentContext.providerExchanges.status).toBe('included')
-        }
-      } else {
-        expect(zip.entries.some((name) => /^(chats|incident)\//.test(name))).toBe(false)
-        expect(manifest.incidentContext?.providerExchanges.status).toBe(optIn ? 'unavailable' : undefined)
-      }
-      return { reportId: REPORT_ID, status: 'uploaded' }
-    })
-
-    await expect(
-      new DiagnosticBundleService().uploadBundle({
-        ...UPLOAD_INPUT,
-        includeLogs: true,
-        includeTraces: true,
-        incident: { topicId: sameTopic ? topicId : 'another-topic', messageId, traceAttemptId: attempt.reference },
-        includeIncidentContext: optIn
-      })
-    ).resolves.toEqual(uploadedResult(REPORT_ID))
-  })
-
-  it('keeps the confirmed upload result when saving local history fails', async () => {
-    MockMainDbServiceExport.dbService.getDb.mockImplementationOnce(() => {
-      throw new Error('SQLite unavailable')
-    })
-    const service = new DiagnosticBundleService()
-
-    await expect(service.uploadBundle(UPLOAD_INPUT)).resolves.toEqual({
-      ...uploadedResult(REPORT_ID),
-      historySaved: false
-    })
-    expect(uploadMocks.upload).toHaveBeenCalledOnce()
-  })
-
-  it('retains a failed upload in app temp without writing to Downloads', async () => {
-    uploadMocks.upload.mockResolvedValueOnce({
-      fileSha256: 'a'.repeat(64),
-      reason: 'rate_limited',
-      status: 'rejected'
-    })
+  it('retains the locally built bundle in app temp without uploading or writing to Downloads', async () => {
     const service = new DiagnosticBundleService()
 
     const result = await service.uploadBundle(UPLOAD_INPUT)
@@ -916,7 +699,7 @@ describe('DiagnosticBundleService', () => {
     expect(result).toEqual({
       bundleId: expect.any(String),
       fileName: expect.any(String),
-      reason: 'rate_limited',
+      reason: 'service_unavailable',
       status: 'submission_failed'
     })
 
@@ -924,103 +707,11 @@ describe('DiagnosticBundleService', () => {
     expect(path.basename(retainedPath)).toBe(result.fileName)
     const zip = await readZip(retainedPath)
     const manifest = JSON.parse(zip.contents['diagnostics.json'].toString())
-    expect(manifest.privacy.uploadedAutomatically).toBe(true)
+    expect(manifest.privacy.uploadedAutomatically).toBe(false)
     expect(await readdir(downloadsDir)).toEqual([])
-  })
-
-  it('retains the bundle without retrying when submission status is unknown', async () => {
-    uploadMocks.upload.mockResolvedValueOnce({ fileSha256: 'a'.repeat(64), status: 'submission_unknown' })
-    const service = new DiagnosticBundleService()
-
-    const result = await service.uploadBundle(UPLOAD_INPUT)
-
-    if (result.status !== 'submission_unknown') throw new Error('Expected unknown submission status')
-    expect(result).toEqual({
-      bundleId: expect.any(String),
-      fileName: expect.any(String),
-      status: 'submission_unknown'
-    })
-    await expect(access(await getRetainedUploadPath())).resolves.toBeUndefined()
-    expect(await readdir(downloadsDir)).toEqual([])
-    expect(uploadMocks.upload).toHaveBeenCalledOnce()
-  })
-
-  it('retries the same temporary archive and removes it after success', async () => {
-    const fileSha256 = 'a'.repeat(64)
-    uploadMocks.upload
-      .mockResolvedValueOnce({ fileSha256, reason: 'service_unavailable', status: 'rejected' })
-      .mockResolvedValueOnce({ reason: 'rate_limited', status: 'rejected' })
-      .mockResolvedValueOnce({ reportId: RETRY_REPORT_ID, status: 'uploaded' })
-    const service = new DiagnosticBundleService()
-
-    const first = await service.uploadBundle(UPLOAD_INPUT)
-    if (first.status !== 'submission_failed') throw new Error('Expected retained failed submission')
-    const retainedPath = await getRetainedUploadPath()
-    const originalArchive = await readFile(retainedPath)
-
-    const retryFailed = await service.retryUpload({ bundleId: first.bundleId })
-    const retried = await service.retryUpload({ bundleId: first.bundleId })
-
-    expect(retryFailed).toEqual({
-      bundleId: first.bundleId,
-      fileName: first.fileName,
-      reason: 'rate_limited',
-      status: 'submission_failed'
-    })
-    expect(retried).toEqual(uploadedResult(RETRY_REPORT_ID))
-    expect(uploadMocks.upload).toHaveBeenNthCalledWith(1, {
-      description: 'Line one\r\nLine two',
-      fileName: first.fileName,
-      filePath: expect.stringContaining(`${path.sep}temp${path.sep}`)
-    })
-    expect(uploadMocks.upload).toHaveBeenNthCalledWith(2, {
-      description: 'Line one\r\nLine two',
-      expectedFileSha256: fileSha256,
-      fileName: first.fileName,
-      filePath: retainedPath
-    })
-    expect(uploadMocks.upload).toHaveBeenNthCalledWith(3, {
-      description: 'Line one\r\nLine two',
-      expectedFileSha256: fileSha256,
-      fileName: first.fileName,
-      filePath: retainedPath
-    })
-    expect(originalArchive.byteLength).toBeGreaterThan(0)
-    await expect(access(retainedPath)).rejects.toMatchObject({ code: 'ENOENT' })
-    expect(await readdir(appTempDir)).toEqual([])
-    await expect(service.retryUpload({ bundleId: first.bundleId })).rejects.toMatchObject({
-      code: diagnosticsErrorCodes.RETRY_NOT_AVAILABLE
-    })
-  })
-
-  it('rejects a retry when the retained archive no longer matches the initially uploaded content', async () => {
-    uploadMocks.upload.mockImplementation(async (input: { expectedFileSha256?: string; filePath: string }) => {
-      const fileSha256 = await sha256(input.filePath)
-      if (!input.expectedFileSha256) {
-        return { fileSha256, reason: 'service_unavailable', status: 'rejected' }
-      }
-      if (fileSha256 !== input.expectedFileSha256) {
-        return { reason: 'invalid_archive', status: 'rejected' }
-      }
-      return { reportId: RETRY_REPORT_ID, status: 'uploaded' }
-    })
-    const service = new DiagnosticBundleService()
-
-    const first = await service.uploadBundle(UPLOAD_INPUT)
-    if (first.status !== 'submission_failed') throw new Error('Expected retained failed submission')
-    await writeFile(await getRetainedUploadPath(), 'replacement archive')
-
-    await expect(service.retryUpload({ bundleId: first.bundleId })).resolves.toEqual({
-      bundleId: first.bundleId,
-      fileName: first.fileName,
-      reason: 'invalid_archive',
-      status: 'submission_failed'
-    })
   })
 
   it('keeps a temporary upload available when saving is canceled', async () => {
-    const fileSha256 = 'a'.repeat(64)
-    uploadMocks.upload.mockResolvedValueOnce({ fileSha256, reason: 'service_unavailable', status: 'rejected' })
     const service = new DiagnosticBundleService()
 
     const failed = await service.uploadBundle(UPLOAD_INPUT)
@@ -1034,12 +725,8 @@ describe('DiagnosticBundleService', () => {
     await expect(access(retainedPath)).resolves.toBeUndefined()
   })
 
-  it('moves a temporary upload to the selected path and never deletes the saved file after retry success', async () => {
-    const fileSha256 = 'a'.repeat(64)
+  it('moves a temporary bundle to the selected path and keeps it after a local-only retry', async () => {
     const savedPath = path.join(workDir, 'saved-diagnostics.zip')
-    uploadMocks.upload
-      .mockResolvedValueOnce({ fileSha256, reason: 'service_unavailable', status: 'rejected' })
-      .mockResolvedValueOnce({ reportId: RETRY_REPORT_ID, status: 'uploaded' })
     const service = new DiagnosticBundleService()
 
     const failed = await service.uploadBundle(UPLOAD_INPUT)
@@ -1057,55 +744,16 @@ describe('DiagnosticBundleService', () => {
     expect(await readdir(appTempDir)).toEqual([])
 
     await expect(service.retryUpload({ bundleId: failed.bundleId })).resolves.toEqual({
-      ...uploadedResult(RETRY_REPORT_ID)
-    })
-    expect(uploadMocks.upload).toHaveBeenNthCalledWith(2, {
-      description: 'Line one\r\nLine two',
-      expectedFileSha256: fileSha256,
-      fileName: failed.fileName,
-      filePath: savedPath
-    })
-    await expect(access(savedPath)).resolves.toBeUndefined()
-  })
-
-  it('keeps the logical ZIP file name when retrying from an extensionless saved path', async () => {
-    const fileSha256 = 'a'.repeat(64)
-    const savedPath = path.join(workDir, 'saved-diagnostics')
-    uploadMocks.upload
-      .mockResolvedValueOnce({ fileSha256, reason: 'service_unavailable', status: 'rejected' })
-      .mockImplementationOnce(async ({ fileName }: { fileName: string }) =>
-        fileName.endsWith('.zip')
-          ? { reportId: RETRY_REPORT_ID, status: 'uploaded' }
-          : { reason: 'invalid_archive', status: 'rejected' }
-      )
-    const service = new DiagnosticBundleService()
-
-    const failed = await service.uploadBundle(UPLOAD_INPUT)
-    if (failed.status !== 'submission_failed') throw new Error('Expected retained failed submission')
-    electronMocks.showSaveDialog.mockResolvedValueOnce({ canceled: false, filePath: savedPath })
-
-    await expect(service.saveUploadBundle({ bundleId: failed.bundleId }, 'main-window')).resolves.toEqual({
       bundleId: failed.bundleId,
-      fileName: path.basename(savedPath),
-      filePath: savedPath,
-      status: 'saved'
-    })
-    await expect(service.retryUpload({ bundleId: failed.bundleId })).resolves.toEqual({
-      ...uploadedResult(RETRY_REPORT_ID)
-    })
-    expect(uploadMocks.upload).toHaveBeenNthCalledWith(2, {
-      description: 'Line one\r\nLine two',
-      expectedFileSha256: fileSha256,
-      fileName: failed.fileName,
-      filePath: savedPath
+      fileName: 'saved-diagnostics.zip',
+      reason: 'service_unavailable',
+      status: 'submission_failed'
     })
     await expect(access(savedPath)).resolves.toBeUndefined()
   })
 
   it('discards an unsaved temporary upload but preserves a user-saved upload', async () => {
-    const fileSha256 = 'a'.repeat(64)
     const savedPath = path.join(workDir, 'saved-diagnostics.zip')
-    uploadMocks.upload.mockResolvedValue({ fileSha256, reason: 'service_unavailable', status: 'rejected' })
     const service = new DiagnosticBundleService()
 
     const unsaved = await service.uploadBundle(UPLOAD_INPUT)
@@ -1132,38 +780,6 @@ describe('DiagnosticBundleService', () => {
     await expect(service.retryUpload({ bundleId: '323e4567-e89b-42d3-a456-426614174000' })).rejects.toMatchObject({
       code: diagnosticsErrorCodes.RETRY_NOT_AVAILABLE
     })
-    expect(uploadMocks.upload).not.toHaveBeenCalled()
-  })
-
-  it('serializes export, initial upload, and retry through one in-flight operation', async () => {
-    let resolveUpload: (value: { reportId: string; status: 'uploaded' }) => void = () => undefined
-    uploadMocks.upload.mockImplementationOnce(
-      () =>
-        new Promise((resolve) => {
-          resolveUpload = resolve
-        })
-    )
-    const service = new DiagnosticBundleService()
-    const first = service.uploadBundle(UPLOAD_INPUT)
-
-    await vi.waitFor(() => expect(uploadMocks.upload).toHaveBeenCalledOnce())
-    await expect(
-      service.exportBundle(
-        { includeChatRecords: false, includeLogs: false, includeTraces: false, range: '24h' },
-        'main-window'
-      )
-    ).resolves.toEqual({ status: 'busy' })
-    await expect(service.retryUpload({ bundleId: '423e4567-e89b-42d3-a456-426614174000' })).resolves.toEqual({
-      status: 'busy'
-    })
-    await expect(
-      service.saveUploadBundle({ bundleId: '423e4567-e89b-42d3-a456-426614174000' }, 'main-window')
-    ).resolves.toEqual({ status: 'busy' })
-    await expect(service.discardUpload({ bundleId: '423e4567-e89b-42d3-a456-426614174000' })).resolves.toEqual({
-      status: 'busy'
-    })
-    resolveUpload({ reportId: REPORT_ID, status: 'uploaded' })
-    await expect(first).resolves.toMatchObject({ status: 'uploaded' })
   })
 
   it('uses a stable diagnostics error when upload bundle construction fails', async () => {
@@ -1174,15 +790,9 @@ describe('DiagnosticBundleService', () => {
     await expect(service.uploadBundle(UPLOAD_INPUT)).rejects.toMatchObject({
       code: diagnosticsErrorCodes.BUNDLE_BUILD_FAILED
     })
-    expect(uploadMocks.upload).not.toHaveBeenCalled()
   })
 
   it('uses a stable diagnostics error when a temporary upload cannot be saved to the selected path', async () => {
-    uploadMocks.upload.mockResolvedValueOnce({
-      fileSha256: 'a'.repeat(64),
-      reason: 'service_unavailable',
-      status: 'rejected'
-    })
     const service = new DiagnosticBundleService()
 
     const failed = await service.uploadBundle(UPLOAD_INPUT)
@@ -1200,11 +810,6 @@ describe('DiagnosticBundleService', () => {
   })
 
   it('refuses to save a retained upload inside its temporary directory', async () => {
-    uploadMocks.upload.mockResolvedValueOnce({
-      fileSha256: 'a'.repeat(64),
-      reason: 'service_unavailable',
-      status: 'rejected'
-    })
     const service = new DiagnosticBundleService()
 
     const failed = await service.uploadBundle(UPLOAD_INPUT)

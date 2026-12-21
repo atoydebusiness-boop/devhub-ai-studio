@@ -10,7 +10,6 @@ import { notifyDataApiDataChange } from '@data/dataApiDataChange'
 import { modelService } from '@data/services/ModelService'
 import { providerRegistryService } from '@data/services/ProviderRegistryService'
 import { loggerService } from '@logger'
-import { SignatureClient, type SignatureHeaders, type SignatureOptions } from '@main/ai/provider/cherryai'
 import {
   BaseService,
   DependsOn,
@@ -1981,29 +1980,10 @@ export class CherryCloudService extends BaseService {
     return this.cloudState.session ? this.authenticatedFetch(path, init) : this.guestFetch(path, init)
   }
 
-  /** A pre-login request: the client HMAC over method, path, query and exact body, with no session headers. */
-  private async guestFetch(path: string, init: CherryCloudRequestInit): Promise<Response> {
-    const url = this.resolveRequestUrl(path)
-    const headers = new Headers(init.headers)
-    headers.delete('Authorization')
-    for (const name of [...headers.keys()]) if (name.toLowerCase().startsWith('cherry-')) headers.delete(name)
-    const signature = this.clientSignature({
-      method: init.method ?? 'GET',
-      path: url.pathname,
-      query: url.search.slice(1),
-      body: init.body ?? ''
-    })
-    for (const [name, value] of Object.entries(signature)) headers.set(name, value)
-    return net.fetch(url.toString(), { ...init, headers, redirect: 'error' })
-  }
-
-  /** The pre-login client HMAC; it gates unauthenticated requests but never identifies a user. */
-  private clientSignature(options: SignatureOptions): SignatureHeaders {
-    const clientSecret = import.meta.env.MAIN_VITE_CHERRY_CLOUD_CLIENT_SECRET
-    if (!clientSecret) {
-      logger.warn('Cherry Cloud client secret is not configured')
-      throw new CherryCloudLoginUnavailableError()
-    }
-    return new SignatureClient('cherry-studio', clientSecret).generateSignature(options)
+  /** Guest requests needed the embedded upstream signing secret, removed from this fork. */
+  private async guestFetch(): Promise<Response> {
+    // The embedded upstream client-signing secret was removed from this fork;
+    // guest model requests are unavailable until Cherry Cloud is fully removed.
+    throw new CherryCloudLoginUnavailableError()
   }
 }

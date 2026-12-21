@@ -531,7 +531,7 @@ describe('useDoctorController', () => {
       result.current.executeAction('provider-api-key-present', { kind: 'navigate', target: '/settings/provider' })
     )
     await act(async () =>
-      result.current.executeAction('network-endpoint-update', {
+      result.current.executeAction('network-endpoint-devhub-site', {
         kind: 'open_external',
         url: 'https://cherry-ai.com/status'
       })

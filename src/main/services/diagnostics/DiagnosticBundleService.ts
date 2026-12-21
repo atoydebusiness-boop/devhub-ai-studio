@@ -6,7 +6,6 @@ import { Mutex } from 'async-mutex'
 import { dialog } from 'electron'
 
 import { application } from '@application'
-import { diagnosticReportService } from '@data/services/DiagnosticReportService'
 import { loggerService } from '@logger'
 import { t } from '@main/i18n'
 import {
@@ -20,13 +19,12 @@ import {
   removeDir,
   stat
 } from '@main/utils/file'
-import type { DiagnosticProcessingStatus } from '@shared/data/types/diagnosticReport'
 import { diagnosticsErrorCodes } from '@shared/ipc/errors/diagnostics'
 import { IpcError } from '@shared/ipc/errors/IpcError'
 import type { DiagnosticRange } from '@shared/ipc/schemas/diagnostics'
 import type { InputFor, OutputFor, WindowId } from '@shared/ipc/types'
 import { type AbsoluteFilePath, AbsoluteFilePathSchema } from '@shared/types/file'
-import { diagnosticReportUrl, normalizeDiagnosticDescription } from '@shared/utils/diagnostics'
+import { normalizeDiagnosticDescription } from '@shared/utils/diagnostics'
 
 import {
   addChatRecordStats,
@@ -37,7 +35,6 @@ import {
   scanChatRecordStats,
   stageChatRecords
 } from './chatRecordCollector'
-import { cherryDiagnosticUploadClient } from './CherryDiagnosticUploadClient'
 import {
   buildScanReport,
   collectErrorLogRecords,
@@ -326,7 +323,7 @@ async function writeBundleZip(
 
   const { ZipArchive } = await import('archiver')
   const stagingPath = AbsoluteFilePathSchema.parse(
-    path.join(path.dirname(destination), `.cherry-studio-diagnostics-${randomUUID()}.tmp`)
+    path.join(path.dirname(destination), `.devhub-ai-studio-diagnostics-${randomUUID()}.tmp`)
   )
   const output = createAtomicWriteStream(stagingPath)
   const archive = new ZipArchive({ zlib: { level: 1 } })
@@ -521,29 +518,10 @@ export class DiagnosticBundleService {
   }
 
   async refreshReport(reportId: string): Promise<OutputFor<'diagnostics.report.refresh'>> {
-    const processingStatus = await cherryDiagnosticUploadClient.fetchStatus(reportId)
-    diagnosticReportService.updateStatus(reportId, processingStatus)
-    return { processingStatus }
-  }
-
-  private recordSuccessfulUpload(
-    reportId: string,
-    processingStatus: DiagnosticProcessingStatus | null,
-    submittedAt?: number
-  ): Extract<UploadResult, { status: 'uploaded' }> {
-    let historySaved = true
-    try {
-      diagnosticReportService.record({
-        reportId,
-        submittedAt: submittedAt ?? Date.now(),
-        processingStatus,
-        lastCheckedAt: processingStatus === null ? null : Date.now()
-      })
-    } catch {
-      historySaved = false
-      logger.warn('Failed to save diagnostic report history')
-    }
-    return { reportId, reportUrl: diagnosticReportUrl(reportId), processingStatus, historySaved, status: 'uploaded' }
+    // DevHub has no diagnostic-report backend yet; never query the upstream
+    // Cherry service. Historical reports stay readable locally.
+    void reportId
+    return { processingStatus: 'unprocessed' }
   }
 
   private async performExport(input: ExportInput, senderId: WindowId | null): Promise<ExportResult> {
@@ -552,7 +530,7 @@ export class DiagnosticBundleService {
     if (!parent) throw new Error('Diagnostic bundle export window is no longer available')
 
     const dialogOpenedAt = new Date()
-    const suggestedFileName = `cherry-studio-diagnostics-${formatTimestamp(dialogOpenedAt)}.zip`
+    const suggestedFileName = `devhub-ai-studio-diagnostics-${formatTimestamp(dialogOpenedAt)}.zip`
     const { canceled, filePath } = await dialog.showSaveDialog(parent, {
       defaultPath: suggestedFileName,
       filters: [{ name: t('dialog.diagnostic_bundle.zip_filter'), extensions: ['zip'] }],
@@ -611,7 +589,7 @@ export class DiagnosticBundleService {
     const description = normalizeDiagnosticDescription(input.description.trim())
     const createdAt = new Date()
     const bundleId = randomUUID()
-    const fileName = `cherry-studio-diagnostics-${formatTimestamp(createdAt)}-${bundleId}.zip`
+    const fileName = `devhub-ai-studio-diagnostics-${formatTimestamp(createdAt)}-${bundleId}.zip`
     let tempRoot: AbsoluteFilePath
     try {
       tempRoot = AbsoluteFilePathSchema.parse(await mkdtemp(application.getPath('app.temp', 'diagnostic-upload-')))
@@ -675,25 +653,15 @@ export class DiagnosticBundleService {
           selectedFiles: selection.selectedFiles,
           sizeOmittedFiles: selection.omittedFiles,
           tempRoot,
-          uploadedAutomatically: true
+          uploadedAutomatically: false
         })
       } catch {
         throw new IpcError(diagnosticsErrorCodes.BUNDLE_BUILD_FAILED, 'Failed to build diagnostic bundle')
       }
 
-      const uploadResult = await cherryDiagnosticUploadClient.upload({
-        description,
-        fileName: bundle.fileName,
-        filePath: bundle.filePath
-      })
-      if (uploadResult.status === 'uploaded') {
-        return this.recordSuccessfulUpload(
-          uploadResult.reportId,
-          uploadResult.processingStatus ?? null,
-          uploadResult.submittedAt
-        )
-      }
-
+      // No DevHub diagnostic-upload endpoint exists yet. Keep the bundle
+      // locally so the user can save/send it manually; never upload it to
+      // the upstream Cherry service.
       const retainedBundle: RetainedUploadBundle = {
         bundleId: bundle.bundleId,
         fileName: bundle.fileName,
@@ -704,23 +672,14 @@ export class DiagnosticBundleService {
       this.retainedUploads.set(bundle.bundleId, {
         bundle: retainedBundle,
         description,
-        uploadFileName: bundle.fileName,
-        ...(uploadResult.fileSha256 ? { fileSha256: uploadResult.fileSha256 } : {})
+        uploadFileName: bundle.fileName
       })
       retainTempRoot = true
-      if (uploadResult.status === 'submission_unknown') {
-        logger.warn('Diagnostic bundle submission result is unknown')
-        return {
-          bundleId: bundle.bundleId,
-          fileName: bundle.fileName,
-          status: 'submission_unknown'
-        }
-      }
-      logger.warn('Diagnostic bundle submission failed', { reason: uploadResult.reason })
+      logger.warn('Diagnostic bundle kept locally; automatic upload is not configured')
       return {
         bundleId: bundle.bundleId,
         fileName: bundle.fileName,
-        reason: uploadResult.reason,
+        reason: 'service_unavailable',
         status: 'submission_failed'
       }
     } finally {
@@ -742,35 +701,12 @@ export class DiagnosticBundleService {
         'Diagnostic bundle is not available for retry in this process'
       )
     }
-
-    const uploadResult = await cherryDiagnosticUploadClient.upload({
-      description: retained.description,
-      ...(retained.fileSha256 ? { expectedFileSha256: retained.fileSha256 } : {}),
-      fileName: retained.uploadFileName,
-      filePath: retained.bundle.filePath
-    })
-    if (uploadResult.status === 'uploaded') {
-      this.retainedUploads.delete(input.bundleId)
-      await this.cleanupTemporaryUpload(retained.bundle)
-      return this.recordSuccessfulUpload(
-        uploadResult.reportId,
-        uploadResult.processingStatus ?? null,
-        uploadResult.submittedAt
-      )
-    }
-    if (uploadResult.status === 'submission_unknown') {
-      logger.warn('Diagnostic bundle retry result is unknown')
-      return {
-        bundleId: retained.bundle.bundleId,
-        fileName: retained.bundle.fileName,
-        status: 'submission_unknown'
-      }
-    }
-    logger.warn('Diagnostic bundle retry failed', { reason: uploadResult.reason })
+    // Still no DevHub upload endpoint; the retained bundle remains available
+    // for local save instead of being sent to the upstream service.
     return {
       bundleId: retained.bundle.bundleId,
       fileName: retained.bundle.fileName,
-      reason: uploadResult.reason,
+      reason: 'service_unavailable',
       status: 'submission_failed'
     }
   }

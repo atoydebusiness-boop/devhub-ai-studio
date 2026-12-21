@@ -100,10 +100,8 @@ export const DOCTOR_CHECK_IDS = [
   'network-dns-resolution',
   'network-tls-handshake',
   'network-proxy-applied',
-  'network-endpoint-update',
-  'network-endpoint-registry',
-  'network-endpoint-cloud',
-  'network-endpoint-diagnostics',
+  'network-endpoint-devhub-api',
+  'network-endpoint-devhub-site',
   'network-provider-endpoint',
   'mcp-servers-connected',
   'mcp-launch-commands',
@@ -156,7 +154,7 @@ export const DOCTOR_CHECK_CATALOG = {
     scope: 'global',
     fixes: [],
     details: ['available', 'unsupported'],
-    requires: ['network-endpoint-update']
+    requires: ['network-endpoint-devhub-site']
   },
   'install-native-modules': {
     domain: 'install',
@@ -309,7 +307,7 @@ export const DOCTOR_CHECK_CATALOG = {
     details: ['direct', 'proxy', 'custom_without_url', 'system_read_failed', 'apply_failed', 'provider_unavailable'],
     requires: []
   },
-  'network-endpoint-update': {
+  'network-endpoint-devhub-api': {
     domain: 'network',
     tier: 'live',
     scope: 'global',
@@ -317,23 +315,7 @@ export const DOCTOR_CHECK_CATALOG = {
     details: ENDPOINT_DETAILS,
     requires: ['network-online']
   },
-  'network-endpoint-registry': {
-    domain: 'network',
-    tier: 'live',
-    scope: 'global',
-    fixes: [],
-    details: ENDPOINT_DETAILS,
-    requires: ['network-online']
-  },
-  'network-endpoint-cloud': {
-    domain: 'network',
-    tier: 'live',
-    scope: 'global',
-    fixes: [],
-    details: ENDPOINT_DETAILS,
-    requires: ['network-online']
-  },
-  'network-endpoint-diagnostics': {
+  'network-endpoint-devhub-site': {
     domain: 'network',
     tier: 'live',
     scope: 'global',

@@ -12,7 +12,7 @@ const logger = loggerService.withContext('useAppUpdateHandler')
 
 // Canonical manual download offered when the managed feed withholds the
 // install's version. Mirrors the Releases link on the About settings page.
-const GITHUB_RELEASES_URL = 'https://github.com/CherryHQ/cherry-studio/releases'
+const DEVHUB_WEBSITE_URL = 'https://devhubbrasil.com'
 
 /** Map updater failures to i18n keys. Never surface the raw HTTP body. */
 export function getManualUpdateErrorMessageKey(
@@ -66,7 +66,7 @@ export function useAppUpdateHandler() {
         })
         .then((openReleases) => {
           if (openReleases) {
-            void ipcApi.request('system.shell.open_website', GITHUB_RELEASES_URL).catch((error: unknown) => {
+            void ipcApi.request('system.shell.open_website', DEVHUB_WEBSITE_URL).catch((error: unknown) => {
               logger.error('Failed to open releases page', error as Error)
             })
           }

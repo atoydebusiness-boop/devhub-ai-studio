@@ -10,7 +10,6 @@ import { application } from '@application'
 import { formatPrivateKey, hasProviderConfig, type StringKeys } from '@cherrystudio/ai-core/provider'
 import type { CherryInProviderSettings } from '@cherrystudio/ai-sdk-provider'
 import { providerService, type ResolvedProviderApiKey } from '@main/data/services/ProviderService'
-import { t } from '@main/i18n'
 import { copilotService } from '@main/services/CopilotService'
 import { mergeHeaders } from '@main/utils/http'
 import { CHERRYAI_PROVIDER_ID, isManagedCherryCloudModel } from '@shared/data/presets/cherryai'
@@ -52,7 +51,6 @@ import {
 import { withReasoningParamFallback } from '../utils/reasoningParamFallback'
 import { withSseKeepaliveFilter } from '../utils/sseKeepaliveFilter'
 import { normalizeArkResponsesResponse, stripArkUnsupportedIncludes } from './ark'
-import { generateSignature } from './cherryai'
 import { buildCherryCloudProviderConfig, ModelUnavailableError } from './cherryCloud'
 import { buildCodexRequestHeaders, coerceCodexRequestBody } from './codex'
 import { getCodexClientVersion } from './codexClientVersion'
@@ -275,7 +273,14 @@ export async function resolveProviderAiSdkConfig(
       match: (p) => isManagedCherryCloudModel(p.id),
       build: withoutCredential((ctx) => buildCherryCloudProviderConfig(ctx.endpointType, ctx.endpoint, ctx.model.id))
     },
-    { match: (p) => p.id === CHERRYAI_PROVIDER_ID, build: withSelectedApiKey(buildCherryAIConfig) },
+    {
+      // Legacy CherryAI rows from an imported profile are retired: never sign
+      // or send requests to the upstream service from this fork.
+      match: (p) => p.id === CHERRYAI_PROVIDER_ID,
+      build: withoutCredential(() => {
+        throw new ModelUnavailableError('This provider is not available in DevHub AI Studio.')
+      })
+    },
     // Local embedding runs fully in-process (transformers.js in a worker): no
     // endpoint, baseURL, or apiKey. Without this entry it falls through to the
     // openai-compatible builder, which hands ai-core an empty baseURL and throws
@@ -647,39 +652,6 @@ function buildGrokCliFetch() {
       customFetch,
       { notSignedInMessage: 'Not signed in to Grok CLI. Open the provider settings and sign in again.' }
     )
-  }
-}
-
-async function buildCherryAIConfig(ctx: BuilderContext): Promise<ProviderConfig<'openai-compatible'>> {
-  return {
-    providerId: 'openai-compatible',
-    endpoint: ctx.endpoint,
-    providerSettings: {
-      ...ctx.baseConfig,
-      name: ctx.actualProvider.id,
-      includeUsage: resolveEndpointDialect(ctx.actualProvider, ctx.endpointType).streamOptions,
-      headers: { ...getProviderAppHeaders(ctx.actualProvider), ...getExtraHeaders(ctx.actualProvider) },
-      fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
-        // The built-in free model needs a Cherry AI sign-in for conversations; utility tasks run signed out.
-        if (!ctx.utilityTask) {
-          const { phase } = await application.get('CherryCloudService').getStatus()
-          if (phase !== 'signed-in') {
-            // Same identity as OAuthAuthenticationRequiredError; the renderer routes managed Cherry providers to Account settings.
-            throw Object.assign(new ModelUnavailableError(t('chat.cherryai.sign_in_required')), {
-              i18nKey: 'chat.provider_sign_in_required',
-              providerId: CHERRYAI_PROVIDER_ID
-            })
-          }
-        }
-        const signature = generateSignature({
-          method: 'POST',
-          path: '/chat/completions',
-          query: '',
-          body: init?.body && typeof init.body === 'string' ? JSON.parse(init.body) : undefined
-        })
-        return customFetch(input, { ...init, headers: { ...init?.headers, ...signature } })
-      }
-    }
   }
 }
 

@@ -33,7 +33,7 @@ const ok = (data?: unknown) => ({ status: 'ok', durationMs: 3, data })
 const skipped = (why: string) => ({ status: 'skipped', durationMs: 0, skippedBecause: why })
 const failed = (kind: string, code: string, data?: unknown) => ({ status: 'failed', durationMs: 3, kind, code, data })
 const direct = { effective: 'DIRECT', configuredMode: 'none' }
-const ENDPOINT_IDS = ['update', 'registry', 'cloud', 'diagnostics'] as const
+const ENDPOINT_IDS = ['devhub-api', 'devhub-site'] as const
 const diagnosis = (endpointId: string, over: Record<string, unknown> = {}) => ({
   endpointId,
   host: `${endpointId}.example`,
@@ -62,15 +62,19 @@ beforeEach(() => {
 
 describe('network-dns-resolution', () => {
   it('fails with the count of unresolved hosts, keeping the hosts out of the params', async () => {
-    only('cloud', { dns: failed('dns', 'ENOTFOUND') })
+    only('devhub-api', { dns: failed('dns', 'ENOTFOUND') })
     const result = await checks.dnsResolution.run({ ...ctx(), subject: null })
     expect(result).toMatchObject({
       status: 'fail',
       detail: { variant: 'unresolved', params: { count: 1 } },
       actions: [{ kind: 'navigate', target: '/settings/general' }]
     })
-    expect(JSON.stringify(result.detail)).not.toContain('cloud.example')
-    expect(result.evidence).toContainEqual({ key: 'cloud:cloud.example', value: 'ENOTFOUND', dataClass: 'local_only' })
+    expect(JSON.stringify(result.detail)).not.toContain('devhub-api.example')
+    expect(result.evidence).toContainEqual({
+      key: 'devhub-api:devhub-api.example',
+      value: 'ENOTFOUND',
+      dataClass: 'local_only'
+    })
   })
 
   it('reports no_response when every failure is a timeout', async () => {
@@ -91,7 +95,7 @@ describe('network-dns-resolution', () => {
 
 describe('network-tls-handshake', () => {
   it('reports a rejected certificate with its issuer as local-only evidence and asks to report', async () => {
-    only('update', {
+    only('devhub-site', {
       tls: failed('tls_cert', 'ERR_CERT_AUTHORITY_INVALID', { issuer: 'Corp CA', validTo: '' })
     })
     const result = await checks.tlsHandshake.run({ ...ctx(), subject: null })
@@ -101,11 +105,11 @@ describe('network-tls-handshake', () => {
       actions: [{ kind: 'report' }]
     })
     expect(result.evidence).toContainEqual({ key: 'issuer', value: 'Corp CA', dataClass: 'local_only' })
-    expect(JSON.stringify(result.detail)).not.toContain('update.example')
+    expect(JSON.stringify(result.detail)).not.toContain('devhub-site.example')
   })
 
   it('reports non-certificate handshake failures as unreachable with a count', async () => {
-    only('cloud', { tls: failed('refused', 'ECONNREFUSED') })
+    only('devhub-api', { tls: failed('refused', 'ECONNREFUSED') })
     await expect(checks.tlsHandshake.run({ ...ctx(), subject: null })).resolves.toMatchObject({
       status: 'fail',
       detail: { variant: 'unreachable', params: { count: 1 } }
@@ -140,30 +144,30 @@ describe('network-proxy-applied', () => {
 
 describe('network-endpoint-*', () => {
   it('reports healthy endpoints even when another host fails DNS', async () => {
-    only('cloud', { dns: failed('dns', 'ENOTFOUND'), http: skipped('dns_failed'), verdict: 'unreachable' })
+    only('devhub-api', { dns: failed('dns', 'ENOTFOUND'), http: skipped('dns_failed'), verdict: 'unreachable' })
     const results = await runDoctorChecks<DoctorCheckId, DoctorProbeOutcome<DoctorCheckId>>({
-      checks: [checks.online, checks.dnsResolution, checks.endpointUpdate, checks.endpointCloud].map((check) => ({
-        id: check.id,
-        requires: DOCTOR_CHECK_CATALOG[check.id].requires,
-        timeoutMs: 1000,
-        lane: 'live',
-        run: () => (check.id === 'network-dns-resolution' ? check.run({ ...ctx(), subject: null }) : check.run(ctx()))
-      }))
+      checks: [checks.online, checks.dnsResolution, checks.endpointDevHubSite, checks.endpointDevHubApi].map(
+        (check) => ({
+          id: check.id,
+          requires: DOCTOR_CHECK_CATALOG[check.id].requires,
+          timeoutMs: 1000,
+          lane: 'live',
+          run: () => (check.id === 'network-dns-resolution' ? check.run({ ...ctx(), subject: null }) : check.run(ctx()))
+        })
+      )
     })
     expect(results).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: 'network-dns-resolution', status: 'fail' }),
-        expect.objectContaining({ id: 'network-endpoint-update', status: 'pass' }),
-        expect.objectContaining({ id: 'network-endpoint-cloud', status: 'fail' })
+        expect.objectContaining({ id: 'network-endpoint-devhub-site', status: 'pass' }),
+        expect.objectContaining({ id: 'network-endpoint-devhub-api', status: 'fail' })
       ])
     )
   })
 
   it.each([
-    ['update', checks.endpointUpdate],
-    ['registry', checks.endpointRegistry],
-    ['cloud', checks.endpointCloud],
-    ['diagnostics', checks.endpointDiagnostics]
+    ['devhub-site', checks.endpointDevHubSite],
+    ['devhub-api', checks.endpointDevHubApi]
   ] as const)('%s reports its own endpoint only', async (id, check) => {
     only(id, { http: failed('timeout', 'ERR_TIMED_OUT'), verdict: 'unreachable' })
     const result = await check.run(ctx())
@@ -179,16 +183,16 @@ describe('network-endpoint-*', () => {
     network.diagnoseEndpoint.mockImplementation(async ({ id }: { id: string }) =>
       diagnosis(
         id,
-        id === 'update'
+        id === 'devhub-site'
           ? { http: failed('proxy_auth', 'HTTP 407'), verdict: 'unreachable' }
           : { http: failed('http_server', 'HTTP 503'), verdict: 'unreachable' }
       )
     )
-    await expect(checks.endpointUpdate.run(ctx())).resolves.toMatchObject({
+    await expect(checks.endpointDevHubSite.run(ctx())).resolves.toMatchObject({
       status: 'fail',
       detail: { variant: 'proxy_auth' }
     })
-    await expect(checks.endpointCloud.run(ctx())).resolves.toMatchObject({
+    await expect(checks.endpointDevHubApi.run(ctx())).resolves.toMatchObject({
       status: 'warn',
       attribution: 'transient',
       detail: { variant: 'server_error' }
@@ -197,7 +201,7 @@ describe('network-endpoint-*', () => {
 
   it('passes with untrusted_tls when HTTP got through but the direct handshake was rejected', async () => {
     every({ verdict: 'reachable_untrusted_tls' })
-    await expect(checks.endpointUpdate.run(ctx())).resolves.toMatchObject({
+    await expect(checks.endpointDevHubSite.run(ctx())).resolves.toMatchObject({
       status: 'pass',
       detail: { variant: 'untrusted_tls' }
     })
@@ -274,7 +278,7 @@ describe('network-provider-endpoint', () => {
   })
 })
 
-// A failed app-update host must not become the diagnosis of a reachable chat provider.
+// A failed unrelated host must not become the diagnosis of a reachable chat provider.
 it('uses the chat provider for DNS, TLS and proxy checks instead of built-in hosts', async () => {
   dbh.db
     .insert(userProviderTable)
@@ -285,11 +289,11 @@ it('uses the chat provider for DNS, TLS and proxy checks instead of built-in hos
       endpointConfigs: { [ENDPOINT_TYPE.OPENAI_CHAT_COMPLETIONS]: { baseUrl: 'https://api.openai.example' } }
     })
     .run()
-  network.builtinEndpoints.mockReturnValue([{ id: 'update', url: 'https://unrelated.invalid' }])
+  network.builtinEndpoints.mockReturnValue([{ id: 'devhub-site', url: 'https://unrelated.invalid' }])
   network.diagnoseEndpoint.mockImplementation(async ({ id }: { id: string }) =>
     diagnosis(
       id,
-      id === 'update'
+      id === 'devhub-site'
         ? { dns: failed('dns', 'ENOTFOUND') }
         : { proxy: { effective: 'PROXY chat-proxy:80', configuredMode: 'system' } }
     )
@@ -357,13 +361,13 @@ it('skips contextual network probes for a deleted provider while global network 
   }
 })
 
-it('keeps a reachable cloud check running when the unrelated update host cannot resolve', async () => {
+it('keeps a reachable DevHub API check running when the unrelated site host cannot resolve', async () => {
   network.isOnline.mockReturnValue(true)
-  only('update', { dns: failed('dns', 'ENOTFOUND'), http: skipped('dns_failed') })
+  only('devhub-site', { dns: failed('dns', 'ENOTFOUND'), http: skipped('dns_failed') })
   const definitions = [
     { id: 'network-online' as const, run: () => checks.online.run(ctx()) },
     { id: 'network-dns-resolution' as const, run: () => checks.dnsResolution.run({ ...ctx(), subject: null }) },
-    { id: 'network-endpoint-cloud' as const, run: () => checks.endpointCloud.run(ctx()) }
+    { id: 'network-endpoint-devhub-api' as const, run: () => checks.endpointDevHubApi.run(ctx()) }
   ]
   const results = await runDoctorChecks<DoctorCheckId, DoctorProbeOutcome<DoctorCheckId>>({
     checks: definitions.map((definition) => ({
@@ -374,5 +378,5 @@ it('keeps a reachable cloud check running when the unrelated update host cannot 
     }))
   })
   expect(results.find(({ id }) => id === 'network-dns-resolution')?.status).toBe('fail')
-  expect(results.find(({ id }) => id === 'network-endpoint-cloud')?.status).toBe('pass')
+  expect(results.find(({ id }) => id === 'network-endpoint-devhub-api')?.status).toBe('pass')
 })

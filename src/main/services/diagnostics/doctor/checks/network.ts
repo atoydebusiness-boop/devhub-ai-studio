@@ -194,10 +194,8 @@ function endpointCheck<Id extends Extract<DoctorCheckId, `network-endpoint-${str
   })
 }
 
-export const endpointUpdate = endpointCheck('network-endpoint-update', 'update')
-export const endpointRegistry = endpointCheck('network-endpoint-registry', 'registry')
-export const endpointCloud = endpointCheck('network-endpoint-cloud', 'cloud')
-export const endpointDiagnostics = endpointCheck('network-endpoint-diagnostics', 'diagnostics')
+export const endpointDevHubApi = endpointCheck('network-endpoint-devhub-api', 'devhub-api')
+export const endpointDevHubSite = endpointCheck('network-endpoint-devhub-site', 'devhub-site')
 
 function diagnoseProvider(ctx: DoctorContextBase, providerId: string): Promise<EndpointDiagnosis | null> {
   return ctx.share(`network:provider:${providerId}`, (signal) => {

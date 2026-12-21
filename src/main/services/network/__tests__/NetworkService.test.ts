@@ -22,7 +22,7 @@ const { NetworkService } = await import('../NetworkService')
 const ok = (data?: unknown) => ({ status: 'ok', durationMs: 1, data })
 const failed = (kind: string, code: string) => ({ status: 'failed', durationMs: 1, kind, code })
 const resolveProxy = () => vi.mocked(session.defaultSession).resolveProxy as unknown as ReturnType<typeof vi.fn>
-const endpoint: NetworkEndpoint = { id: 'update', url: 'https://releases.cherry-ai.com/release-history.json' }
+const endpoint: NetworkEndpoint = { id: 'devhub-site', url: 'https://releases.cherry-ai.com/release-history.json' }
 const signal = new AbortController().signal
 const snapshot = (over: Record<string, unknown> = {}) => ({
   mode: 'none',

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AppEventSchemas } from '@shared/ipc/schemas/app'
 
-const GITHUB_RELEASES_URL = 'https://github.com/CherryHQ/cherry-studio/releases'
+const DEVHUB_WEBSITE_URL = 'https://devhubbrasil.com'
 
 const currentPayload: AppEventSchemas['app.updater.not_available'] = { isCurrent: true }
 
@@ -167,7 +167,7 @@ describe('useAppUpdateHandler', () => {
       })
     )
     await waitFor(() =>
-      expect(mocks.ipcRequest).toHaveBeenCalledExactlyOnceWith('system.shell.open_website', GITHUB_RELEASES_URL)
+      expect(mocks.ipcRequest).toHaveBeenCalledExactlyOnceWith('system.shell.open_website', DEVHUB_WEBSITE_URL)
     )
   })
 
