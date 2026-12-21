@@ -34,4 +34,4 @@ export function useRelayPreferences() {
   return useMemo(() => ({ values, save, isSaving }), [values, save, isSaving])
 }
 
-export type PairingPath = 'official' | 'lan' | 'relay'
+export type PairingPath = 'lan' | 'relay'

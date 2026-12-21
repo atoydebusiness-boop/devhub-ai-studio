@@ -11,7 +11,6 @@ import { TabsContext, type TabsContextValue } from '@renderer/hooks/tab'
 import type { NotificationRecord } from '@shared/data/types/notification'
 
 import { NotificationCenterButton, NotificationCenterProvider } from '../NotificationCenter'
-import { UserAccountPanel } from '../UserAccountPanel'
 
 vi.unmock('@cherrystudio/ui')
 vi.unmock('@data/hooks/useDataApi')
@@ -90,7 +89,7 @@ describe('NotificationCenter reading', () => {
       <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
         <NotificationCenterProvider>
           <MenuHost>
-            <UserAccountPanel onRequestClose={closeMenu} />
+            <NotificationCenterButton onRequestClose={closeMenu} />
           </MenuHost>
         </NotificationCenterProvider>
       </SWRConfig>

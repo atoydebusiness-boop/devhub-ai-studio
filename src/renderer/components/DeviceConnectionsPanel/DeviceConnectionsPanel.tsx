@@ -49,7 +49,6 @@ import { getErrorMessage } from '@renderer/utils/error'
 import { isMac } from '@renderer/utils/platform'
 import { cn } from '@renderer/utils/style'
 import type { OutputFor } from '@shared/ipc/types'
-import { isOfficialRelayOrigin } from '@shared/utils/officialRelay'
 
 import { DeviceDownloadStep } from './DeviceDownloadStep'
 import { DeviceOnboardingStepper } from './DeviceOnboardingStepper'
@@ -139,20 +138,20 @@ export const DeviceConnectionsPanel: FC<{ resetScrollOnPairing?: boolean }> = ({
   })
 
   const relayPreferences = useRelayPreferences()
-  const { enabled: isRelayEnabled, origin, mode } = relayPreferences.values
+  const { enabled: isRelayEnabled, origin } = relayPreferences.values
   const [relayDraft, setRelayDraft] = useState<string>()
-  const isOfficialRelayConnected = !!(
+  const isCustomRelayConnected = !!(
     isRelayEnabled &&
     relay?.status === 'connected' &&
     readyRelay &&
-    isOfficialRelayOrigin(readyRelay.origin)
+    readyRelay.origin === origin
   )
-  const isOnboardingComplete = step === 'complete' || devices.length > 0 || isOfficialRelayConnected
+  const isOnboardingComplete = step === 'complete' || devices.length > 0 || isCustomRelayConnected
   const isPairingActive = !identityFailure && (isOnboardingComplete || step === 'connect')
 
   useEffect(() => {
-    if ((devices.length > 0 || isOfficialRelayConnected) && step !== 'complete') setStep('complete')
-  }, [devices.length, isOfficialRelayConnected, step, setStep])
+    if ((devices.length > 0 || isCustomRelayConnected) && step !== 'complete') setStep('complete')
+  }, [devices.length, isCustomRelayConnected, step, setStep])
 
   const isLanEnabled = apiGatewayConfig.host === LAN_HOST
   const isGatewayAvailable = apiGatewayConfig.enabled && apiGatewayRunning
@@ -161,17 +160,11 @@ export const DeviceConnectionsPanel: FC<{ resetScrollOnPairing?: boolean }> = ({
   const [isEditingEndpoint, setIsEditingEndpoint] = useState(false)
   const addressSelector = useRef<HTMLButtonElement>(null)
   const [customPath, setCustomPath] = useState<'lan' | 'relay'>()
-  const path: PairingPath =
-    mode === 'official' || (mode !== 'custom' && !origin) ? 'official' : (customPath ?? (origin ? 'relay' : 'lan'))
+  const path: PairingPath = customPath ?? (origin ? 'relay' : 'lan')
   const isPathReady =
     path === 'lan'
       ? isDirectReady
-      : !!(
-          isRelayEnabled &&
-          relay?.status === 'connected' &&
-          readyRelay &&
-          (path === 'official' ? isOfficialRelayOrigin(readyRelay.origin) : readyRelay.origin === origin)
-        )
+      : !!(isRelayEnabled && relay?.status === 'connected' && readyRelay && readyRelay.origin === origin)
   const isRelayAddressSaved = !!origin && (relayDraft ?? origin).trim() === origin
   const [scanKey, setScanKey] = useState<string>()
   const [preferredQrChannel, setPreferredQrChannel] = useState<'relay' | 'lan'>('relay')
@@ -192,14 +185,8 @@ export const DeviceConnectionsPanel: FC<{ resetScrollOnPairing?: boolean }> = ({
   const [selectedAddress, setSelectedAddress] = useState('auto')
   const hasSelectedAddress =
     selectedAddress === 'auto' || !!advertisedEndpoint || addresses.some(({ address }) => address === selectedAddress)
-  const isPersistedCustomRelay = mode === 'custom' || (mode === 'auto' && !!origin)
-  const persistedRelayPath: 'official' | 'relay' = isPersistedCustomRelay ? 'relay' : 'official'
-  const isRelayReady = !!(
-    isRelayEnabled &&
-    relay?.status === 'connected' &&
-    readyRelay &&
-    (persistedRelayPath === 'official' ? isOfficialRelayOrigin(readyRelay.origin) : readyRelay.origin === origin)
-  )
+  const persistedRelayPath = 'relay' as const
+  const isRelayReady = !!(isRelayEnabled && relay?.status === 'connected' && readyRelay && readyRelay.origin === origin)
   const isLanReady = isDirectReady && !isEditingEndpoint && hasSelectedAddress
   const managedQrChannel: 'relay' | 'lan' =
     isRelayReady && isLanReady ? preferredQrChannel : isRelayReady ? 'relay' : 'lan'
@@ -363,8 +350,7 @@ export const DeviceConnectionsPanel: FC<{ resetScrollOnPairing?: boolean }> = ({
 
   const canBeginScan = isOnboardingComplete
     ? isRelayReady || isLanReady
-    : isPathReady &&
-      (path === 'lan' ? !isEditingEndpoint && hasSelectedAddress : path === 'official' || isRelayAddressSaved)
+    : isPathReady && (path === 'lan' ? !isEditingEndpoint && hasSelectedAddress : isRelayAddressSaved)
   const isSelectedAddressAvailable =
     activePath !== 'lan' ||
     !!invitation?.advertisedEndpoint ||
@@ -555,12 +541,7 @@ export const DeviceConnectionsPanel: FC<{ resetScrollOnPairing?: boolean }> = ({
   )
 
   const isShowingScan = isScanning || (isPairingActive && isConnectionReady && claims.length > 0)
-  const pathLabel =
-    activePath === 'official'
-      ? 'deviceConnections.relay.title'
-      : activePath === 'lan'
-        ? 'deviceConnections.lan.title'
-        : 'deviceConnections.setup.self_hosted'
+  const pathLabel = activePath === 'lan' ? 'deviceConnections.lan.title' : 'deviceConnections.setup.self_hosted'
   const pairingContent =
     claims.length > 0 ? (
       claims.map((claim) => {

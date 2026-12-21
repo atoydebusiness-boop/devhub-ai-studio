@@ -6,12 +6,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { agentTable } from '@data/db/schemas/agent'
 import { agentSessionTable } from '@data/db/schemas/agentSession'
 import { agentWorkspaceTable } from '@data/db/schemas/agentWorkspace'
-import { CherryAiDefaultModelSeeder } from '@data/db/seeding/seeders/cherryaiDefaultModelSeeder'
+import { userModelTable } from '@data/db/schemas/userModel'
+import { userProviderTable } from '@data/db/schemas/userProvider'
 import { CherryAssistantSeeder } from '@data/db/seeding/seeders/cherryAssistantSeeder'
 import { CherrySupportSeeder } from '@data/db/seeding/seeders/cherrySupportSeeder'
 import { BUILTIN_AGENT_ROLE, CHERRY_SUPPORT_AGENT_ID } from '@shared/ai/builtinAgent'
 import { AGENT_WORKSPACE_TYPE } from '@shared/data/api/schemas/agentWorkspaces'
-import { CHERRYAI_DEFAULT_UNIQUE_MODEL_ID } from '@shared/data/presets/cherryai'
+import {
+  CHERRYAI_DEFAULT_MODEL_ID,
+  CHERRYAI_DEFAULT_UNIQUE_MODEL_ID,
+  CHERRYAI_PROVIDER_ID
+} from '@shared/data/presets/cherryai'
 
 function builtinAgents(db: ReturnType<typeof setupTestDatabase>['db'], role: string) {
   return db
@@ -19,6 +24,19 @@ function builtinAgents(db: ReturnType<typeof setupTestDatabase>['db'], role: str
     .from(agentTable)
     .where(sql`json_extract(${agentTable.configuration}, '$.builtin_role') = ${role}`)
     .all()
+}
+
+function seedLegacyCherryAiModel(db: ReturnType<typeof setupTestDatabase>['db']) {
+  db.insert(userProviderTable).values({ providerId: CHERRYAI_PROVIDER_ID, name: 'CherryAI', orderKey: 'a0' }).run()
+  db.insert(userModelTable)
+    .values({
+      id: CHERRYAI_DEFAULT_UNIQUE_MODEL_ID,
+      providerId: CHERRYAI_PROVIDER_ID,
+      modelId: CHERRYAI_DEFAULT_MODEL_ID,
+      presetModelId: CHERRYAI_DEFAULT_MODEL_ID,
+      orderKey: 'a0'
+    })
+    .run()
 }
 
 describe('CherrySupportSeeder', () => {
@@ -29,7 +47,7 @@ describe('CherrySupportSeeder', () => {
   })
 
   it('creates Cherry Support beside Cherry Assistant with a system session and copied model', () => {
-    new CherryAiDefaultModelSeeder().run(dbh.db)
+    seedLegacyCherryAiModel(dbh.db)
     new CherryAssistantSeeder().run(dbh.db)
     const [assistant] = builtinAgents(dbh.db, BUILTIN_AGENT_ROLE.ASSISTANT)
     dbh.db

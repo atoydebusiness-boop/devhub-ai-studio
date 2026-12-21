@@ -80,7 +80,7 @@ describe('OnboardingGuideHost', () => {
     MockUseCacheUtils.resetMocks()
     document.body.innerHTML = ''
     MockUseCacheUtils.setPersistCacheValue('ui.extensions.nav_guide_seen', false)
-    MockUseCacheUtils.setPersistCacheValue('ui.cherry_cloud.subscribe_prompt_seen', false)
+    MockUseCacheUtils.setPersistCacheValue('ui.onboarding.secondary_guide_seen', false)
   })
 
   afterEach(() => {
@@ -106,7 +106,7 @@ describe('OnboardingGuideHost', () => {
     const highPrioritySecond = makeGuide({
       id: 'high-priority',
       priority: 10,
-      seenKey: 'ui.cherry_cloud.subscribe_prompt_seen',
+      seenKey: 'ui.onboarding.secondary_guide_seen',
       targetSelector: '[data-ui~="test.secondary"]',
       titleKey: 'guide.high.title',
       descriptionKey: 'guide.high.description',
@@ -127,7 +127,7 @@ describe('OnboardingGuideHost', () => {
 
     await user.click(screen.getByRole('button', { name: 'guide.high.action' }))
 
-    expect(MockUseCacheUtils.getPersistCacheValue('ui.cherry_cloud.subscribe_prompt_seen')).toBe(true)
+    expect(MockUseCacheUtils.getPersistCacheValue('ui.onboarding.secondary_guide_seen')).toBe(true)
     expect(MockUseCacheUtils.getPersistCacheValue('ui.extensions.nav_guide_seen')).toBe(false)
 
     expect(await screen.findByText('guide.low.title')).toBeVisible()
@@ -377,10 +377,10 @@ describe('OnboardingGuideHost', () => {
     expect(screen.queryByText('guide.primary.title')).not.toBeInTheDocument()
     unmount()
 
-    MockUseCacheUtils.setPersistCacheValue('ui.cherry_cloud.subscribe_prompt_seen', false)
+    MockUseCacheUtils.setPersistCacheValue('ui.onboarding.secondary_guide_seen', false)
     const retryGuide = makeGuide({
       id: 'retry-guide',
-      seenKey: 'ui.cherry_cloud.subscribe_prompt_seen',
+      seenKey: 'ui.onboarding.secondary_guide_seen',
       checkEligibility: vi.fn(async () => 'retry' as const)
     })
 
@@ -394,12 +394,12 @@ describe('OnboardingGuideHost', () => {
       expect(retryGuide.checkEligibility).toHaveBeenCalledOnce()
     })
     expect(screen.queryByText('guide.primary.title')).not.toBeInTheDocument()
-    expect(MockUseCacheUtils.getPersistCacheValue('ui.cherry_cloud.subscribe_prompt_seen')).toBe(false)
+    expect(MockUseCacheUtils.getPersistCacheValue('ui.onboarding.secondary_guide_seen')).toBe(false)
     retryView.unmount()
 
     const failingGuide = makeGuide({
       id: 'failing-guide',
-      seenKey: 'ui.cherry_cloud.subscribe_prompt_seen',
+      seenKey: 'ui.onboarding.secondary_guide_seen',
       checkEligibility: vi.fn(async () => {
         throw new Error('transient error')
       })
@@ -416,7 +416,7 @@ describe('OnboardingGuideHost', () => {
     })
     await Promise.resolve()
     expect(screen.queryByText('guide.primary.title')).not.toBeInTheDocument()
-    expect(MockUseCacheUtils.getPersistCacheValue('ui.cherry_cloud.subscribe_prompt_seen')).toBe(false)
+    expect(MockUseCacheUtils.getPersistCacheValue('ui.onboarding.secondary_guide_seen')).toBe(false)
   })
 
   it('skips probing and rendering when seen is already persisted', () => {

@@ -10,7 +10,7 @@ import { resolveCliConfigApplyContext } from '@renderer/services/cliConfig'
 import { loggerService } from '@renderer/services/LoggerService'
 import { toast } from '@renderer/services/toast'
 import { getProviderDisplayName, getProviderDisplayNameById } from '@renderer/utils/naming'
-import { isManagedCherryCloudModel } from '@shared/data/presets/cherryai'
+import { isManagedCherryProviderId } from '@shared/data/presets/cherryai'
 import { CodeCli, GATEWAY_CAPABLE_CLI_TOOLS, isApiGatewayProviderId } from '@shared/types/codeCli'
 
 import { useConfigMetadata } from './useConfigMetadata'
@@ -84,7 +84,7 @@ export function useManagedLocalAgentDetails(selectedCliTool: CodeCli.OPENCLAW | 
     enabledProvider &&
     isApiGatewayProviderId(enabledProvider.id) &&
     savedModel &&
-    isManagedCherryCloudModel(savedModel.providerId) &&
+    isManagedCherryProviderId(savedModel.providerId) &&
     !gatewayModelsById.has(savedModel.id)
       ? savedModel
       : undefined

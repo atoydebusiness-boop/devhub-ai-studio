@@ -55,7 +55,6 @@ import { useLocalAgentSessionInfo } from '@renderer/hooks/agent/useLocalAgentSes
 import { useUpdateSession } from '@renderer/hooks/agent/useSession'
 import { useCommandHandler } from '@renderer/hooks/command'
 import { useCurrentTabId, useIsActiveTab } from '@renderer/hooks/tab'
-import { useCherryCloudQuotaExhaustion } from '@renderer/hooks/useCherryCloudQuotaExhaustion'
 import { useKnowledgeBases } from '@renderer/hooks/useKnowledgeBase'
 import { useLatest } from '@renderer/hooks/useLatest'
 import { useMcpSkills } from '@renderer/hooks/useMcpSkills'
@@ -102,7 +101,6 @@ import { COMPOSER_FOLLOWUP_ACCEPTANCE_CACHE_KEY, type ComposerFollowupQueueItem 
 import { getLocalSessionPermission } from '@shared/ai/localAgent'
 import { supportsPromptSuggestion } from '@shared/ai/promptSuggestion'
 import type { ComposerQueuedMessagePayload } from '@shared/ai/transport'
-import { isManagedCherryCloudModel } from '@shared/data/presets/cherryai'
 import type { AgentEntity } from '@shared/data/types/agent'
 import type { KnowledgeBase } from '@shared/data/types/knowledge'
 import type { CherryMessagePart, CherryUIMessage, FileUIPart } from '@shared/data/types/message'
@@ -114,17 +112,13 @@ import { archiveExts, audioExts, documentExts, imageExts, textExts, videoExts } 
 import { isVisionModel } from '@shared/utils/model'
 
 import { AgentGoalPanel } from '../AgentGoalPanel'
-import { CherryCloudQuotaNotice } from '../CherryCloudQuotaNotice'
 import { useComposerLayerActive } from '../ComposerContext'
 import { excludeComposerDraftTokens } from '../composerDraft'
 import type { ComposerInputFilePreviewAction } from '../filePreview'
 import { createComposerFolderToken } from '../folderToken'
 import type { InputHistoryDirection } from '../inputHistoryNavigation'
 import { NativeQueuedFollowups } from '../NativeQueuedFollowups'
-import { ProviderQuotaNotice } from '../ProviderQuotaNotice'
 import { QueuedFollowupsDock } from '../QueuedFollowupsDock'
-import { SubscriptionModelNotice } from '../SubscriptionModelNotice'
-import { shouldSuggestSubscriptionModel } from '../subscriptionModelSuggestion'
 import {
   createComposerSkillCommandToken,
   isSameComposerSerializedDraft,
@@ -267,7 +261,6 @@ type Props = {
   /** Sends during a running turn steer it instead of queueing, for windows that cannot keep a queue alive. */
   steerWhileBusy?: boolean
   /** The latest reply failed because a provider other than Cherry Cloud ran out of quota. */
-  providerQuotaExhausted?: boolean
   aboveControls?: React.ReactNode
   belowControls?: React.ReactNode
 }
@@ -304,7 +297,6 @@ const AgentComposerRoot = ({
   launchOptions,
   onEditQueuedFollowup,
   steerWhileBusy = false,
-  providerQuotaExhausted = false,
   aboveControls,
   belowControls,
   renderControls,
@@ -546,7 +538,6 @@ const AgentComposerRoot = ({
         launchOptions={launchOptions}
         onEditQueuedFollowup={onEditQueuedFollowup}
         steerWhileBusy={steerWhileBusy}
-        providerQuotaExhausted={providerQuotaExhausted}
         aboveControls={aboveControls}
         belowControls={belowControls}
         renderControls={renderControls}
@@ -604,7 +595,6 @@ interface InnerProps {
   launchOptions?: AgentComposerLaunchOptions
   onEditQueuedFollowup?: (topicId: string, item: AgentSessionFollowup) => void
   steerWhileBusy: boolean
-  providerQuotaExhausted: boolean
   aboveControls?: React.ReactNode
   belowControls?: React.ReactNode
   renderControls: AgentComposerControlsRenderer
@@ -703,7 +693,6 @@ const AgentComposerInner = ({
   launchOptions,
   onEditQueuedFollowup,
   steerWhileBusy,
-  providerQuotaExhausted,
   aboveControls,
   belowControls,
   renderControls,
@@ -712,14 +701,7 @@ const AgentComposerInner = ({
   resolvedWorkspaceWarning
 }: InnerProps) => {
   const { updateAgent } = useUpdateAgent()
-  const quotaExhaustion = useCherryCloudQuotaExhaustion(model, true)
-  const quotaBlocksSend = !!quotaExhaustion && quotaExhaustion.reason !== 'unknown'
-  // Once the user has moved to a Cherry Cloud model, the subscription suggestion has served its purpose.
-  const showProviderQuotaNotice =
-    providerQuotaExhausted &&
-    !isStreaming &&
-    !quotaExhaustion &&
-    !(model && isManagedCherryCloudModel(model.providerId))
+  const quotaBlocksSend = false
   const { updateSession, reassignSessionAgent } = useUpdateSession()
   const scope = TopicType.Session
   const config = getComposerToolConfig(scope)
@@ -750,10 +732,6 @@ const AgentComposerInner = ({
   const { t } = useTranslation()
   const knowledgeBaseRetrievalLabel = t('chat.input.knowledge_base_retrieval_label')
   const agentModelFilter = useAgentModelFilter(agent?.type)
-  const suggestSubscriptionModel = useMemo(
-    () => !!agent && canChangeModel && !!messages && shouldSuggestSubscriptionModel(messages),
-    [agent, canChangeModel, messages]
-  )
   const isModelUnavailable = Boolean(agent) && agent?.type !== 'local' && !model && !modelPending
   const missingModelMessage =
     agent?.type === 'local' && !agent.localRuntime?.enabled
@@ -2508,21 +2486,12 @@ const AgentComposerInner = ({
           onShiftTab={supportsPlan || localPlanOption ? togglePlanMode : undefined}
           queueContent={
             <>
-              {quotaExhaustion ? <CherryCloudQuotaNotice exhaustion={quotaExhaustion} /> : null}
               {showNonVisionImageNotice ? (
                 <AgentNonVisionImageNotice
                   canChangeModel={canChangeModel}
                   onRemoveImages={handleRemoveImageAttachments}
                 />
               ) : null}
-              {showProviderQuotaNotice ? <ProviderQuotaNotice /> : null}
-              <SubscriptionModelNotice
-                providerFailed={suggestSubscriptionModel}
-                currentModel={model}
-                filter={agentModelFilter}
-                includeAgentOnlyModels
-                onSelect={handleModelSelect}
-              />
               {sessionId && goalCommand && !launchOptions?.editing && (
                 <AgentGoalPanel sessionId={sessionId} active={layerActive} subcommands={goalCommand.subcommands} />
               )}

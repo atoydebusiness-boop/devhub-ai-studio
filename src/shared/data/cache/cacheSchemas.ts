@@ -11,7 +11,6 @@ import type { ChannelStatus } from '@shared/data/types/channel'
 import type { FileProcessingTask } from '@shared/data/types/fileProcessing'
 import type { MiniAppRegion, TransientMiniApp } from '@shared/data/types/miniApp'
 import type { Currency } from '@shared/data/types/model'
-import type { CherryCloudPlanModel } from '@shared/ipc/schemas/cherryCloud'
 import type { AutoBackupEvent, AutoBackupType } from '@shared/types/backup'
 import type { BinaryToolSnapshot } from '@shared/types/binary'
 import type { AbsoluteFilePath } from '@shared/types/file'
@@ -524,7 +523,6 @@ export const DefaultSharedCache: SharedCacheSchema = {
 export type RendererPersistCacheSchema = {
   'local_agent.model_catalogs': Record<string, CacheValueTypes.LocalAgentModelCacheEntry>
   'ui.model_selector.presentation': 'popover' | 'dialog'
-  'ui.model_selector.cherryai_pinned': boolean
   'ui.browser.import_prompt_hidden': boolean
   // Set by the composer's "don't ask again" when another surface replaces a non-empty draft.
   'ui.composer.prefill_confirm_hidden': boolean
@@ -612,13 +610,9 @@ export type RendererPersistCacheSchema = {
   'ui.screenshot.annotation_color': string
   'ui.screenshot.annotation_stroke_width': number
   'ui.screenshot.annotation_font_size': number
-  // Set once any Subscribe touchpoint is used; hides the account-avatar subscription dot for good.
-  'ui.cherry_cloud.subscribe_prompt_seen': boolean
   // Set once the one-time Extensions navigation Spotlight guide is dismissed or confirmed inapplicable.
   'ui.extensions.nav_guide_seen': boolean
-  // Paid plan models last seen while signed in; the plans API needs a session, and the model picker
-  // keeps offering them as locked rows after sign-out.
-  'ui.cherry_cloud.plan_models': CherryCloudPlanModel[]
+  'ui.onboarding.secondary_guide_seen': boolean
   // Disposable plugin UI persist cache partitioned by pluginId -> key.
   'plugin.ui_persist_cache': Record<string, Record<string, unknown>>
 }
@@ -628,7 +622,6 @@ const DEFAULT_SIDEBAR_ICON_WIDTH = 48
 export const DefaultRendererPersistCache: RendererPersistCacheSchema = {
   'local_agent.model_catalogs': {},
   'ui.model_selector.presentation': 'popover',
-  'ui.model_selector.cherryai_pinned': true,
   'ui.browser.import_prompt_hidden': false,
   'ui.composer.prefill_confirm_hidden': false,
   'ui.browser.last_urls': {},
@@ -690,9 +683,8 @@ export const DefaultRendererPersistCache: RendererPersistCacheSchema = {
   'ui.screenshot.annotation_color': '#F54A45',
   'ui.screenshot.annotation_stroke_width': 4,
   'ui.screenshot.annotation_font_size': 20,
-  'ui.cherry_cloud.subscribe_prompt_seen': false,
   'ui.extensions.nav_guide_seen': false,
-  'ui.cherry_cloud.plan_models': [],
+  'ui.onboarding.secondary_guide_seen': false,
   'plugin.ui_persist_cache': {}
 }
 
@@ -712,7 +704,6 @@ export type MainPersistCacheSchema = {
   // AutoBackupService owns this restart-safe scheduling baseline.
   'backup.auto_sync.last_attempt_times': Record<AutoBackupType, number | null>
   // Last processed Cherry Cloud notification position per account id; losing one only rebuilds that baseline.
-  'cherry_cloud.notification_cursors': Record<string, string>
   'cherryin.models.last_attempt_at': number | null
   // Latest Codex CLI release on npm; losing it falls back to the built-in version until the next lookup.
   'codex.client_version': { version: string | null; checkedAt: number | null }
@@ -738,7 +729,6 @@ export const DefaultMainPersistCache: MainPersistCacheSchema = {
   'skill.marketplace.members': {},
   'browser.favicons': {},
   'backup.auto_sync.last_attempt_times': { webdav: null, s3: null, local: null, nutstore: null },
-  'cherry_cloud.notification_cursors': {},
   'cherryin.models.last_attempt_at': null,
   'codex.client_version': { version: null, checkedAt: null },
   'internal.persist_probe': 0,

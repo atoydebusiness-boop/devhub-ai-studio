@@ -22,7 +22,6 @@ import { loggerService } from '@logger'
 import { serializeError } from '@main/ai/utils/serializeError'
 import { buildAgentSessionTopicId } from '@shared/ai/agentSessionTopic'
 import { toExecutionFailure } from '@shared/ai/executionFailure'
-import { isManagedCherryCloudModel } from '@shared/data/presets/cherryai'
 
 import type { RemoteAgentHub } from './agentJournal'
 import { pageOf, queryPage } from './agentPagination'
@@ -165,11 +164,6 @@ export function registerAgentMethods(
   })
   on('agent.models.list', async (params) => {
     if (!params.cursor) {
-      // A cloud refresh failure still leaves locally configured models available.
-      await application
-        .get('CherryCloudService')
-        .syncEntitledModelsIfStale()
-        .catch(() => undefined)
       access.requireAgent()
     }
     const result = await listModels(params)
@@ -190,18 +184,11 @@ export function registerAgentMethods(
   on('agent.sessions.create', async (params, auth) => {
     const method = 'agent.sessions.create'
     const key = { ...auth, commandId: params.commandId }
-    let cloudRefreshFailed = false
+    const cloudRefreshFailed = false
     let verifiedLocalNative: VerifiedLocalNativeModel | undefined
     if (params.model && !remoteCommandService.get(key)) {
       if (isLocalNativeProviderId(params.model.providerId)) {
         verifiedLocalNative = await verifyLocalNativeModel(params.agentId, params.model)
-        access.requireAgent()
-      } else if (isManagedCherryCloudModel(params.model.providerId)) {
-        try {
-          await application.get('CherryCloudService').syncEntitledModelsIfStale()
-        } catch {
-          cloudRefreshFailed = true
-        }
         access.requireAgent()
       }
     }

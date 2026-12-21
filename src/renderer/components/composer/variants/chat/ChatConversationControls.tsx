@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, EmojiIcon } from '@cherrystudio/ui'
 import { AssistantAvatarImage } from '@renderer/components/Avatar/AssistantAvatarImage'
 import ModelAvatar from '@renderer/components/Avatar/ModelAvatar'
-import { CherryCloudModelSelector as ModelSelector } from '@renderer/components/cherryCloud/CherryCloudModelSelector'
+import { ModelSelector } from '@renderer/components/ModelSelector'
 import {
   getProviderDisplayName,
   type ModelSelectorAlign,

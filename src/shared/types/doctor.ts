@@ -92,7 +92,6 @@ export const DOCTOR_CHECK_IDS = [
   'config-hardware-acceleration',
   'provider-model',
   'provider-api-key-present',
-  'provider-cherry-account',
   'network-model-endpoint',
   'provider-model-list',
   'provider-model-conversation',
@@ -243,14 +242,6 @@ export const DOCTOR_CHECK_CATALOG = {
     fixes: [],
     details: ['missing', 'provider_unavailable', 'signed_out'],
     requires: ['provider-model']
-  },
-  'provider-cherry-account': {
-    domain: 'provider',
-    tier: 'quick',
-    scope: 'global',
-    fixes: [],
-    details: ['signed_out'],
-    requires: []
   },
   'network-online': { domain: 'network', tier: 'quick', scope: 'any', fixes: [], details: ['offline'], requires: [] },
   'network-model-endpoint': {

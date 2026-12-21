@@ -341,9 +341,6 @@ describe('UsageEntriesTable', () => {
         getProviderInfo={(_id, snapshotName) => ({ id: 'cherryai-subscription', name: snapshotName ?? 'CherryAI' })}
         dateFormatter={formatter('Jul 28, 2026')}
         timeFormatter={formatter('16:23')}
-        isCherryCloudModelFree={(uniqueId) =>
-          uniqueId === 'cherryai-subscription::amd/qwen3-free-live' ? true : undefined
-        }
       />
     )
 
@@ -384,10 +381,10 @@ describe('UsageEntriesTable', () => {
       {
         ...entry,
         id: '019c0800-0000-7000-8000-000000000021',
-        providerId: 'cherryai-subscription',
-        providerName: 'CherryAI',
-        modelId: 'deepseek-free',
-        modelName: 'Paid Cloud Plan Model',
+        providerId: 'openai',
+        providerName: 'OpenAI',
+        modelId: 'deepseek-v4',
+        modelName: 'Paid Plan Model',
         cost: 0.0042,
         costCurrency: 'USD',
         costSource: 'computed'
@@ -419,7 +416,6 @@ describe('UsageEntriesTable', () => {
         getProviderInfo={(id, snapshotName) => ({ id, name: snapshotName ?? id })}
         dateFormatter={formatter('Jul 28, 2026')}
         timeFormatter={formatter('16:23')}
-        isCherryCloudModelFree={(uniqueId) => (uniqueId === 'cherryai-subscription::deepseek-free' ? false : undefined)}
       />
     )
 
@@ -427,7 +423,7 @@ describe('UsageEntriesTable', () => {
     expect(providerRow.getByText('$0.0150')).toBeVisible()
     expect(providerRow.queryByText('免费')).not.toBeInTheDocument()
 
-    const paidCloudRow = within(screen.getByRole('row', { name: /Paid Cloud Plan Model/ }))
+    const paidCloudRow = within(screen.getByRole('row', { name: /Paid Plan Model/ }))
     expect(paidCloudRow.getByText('本地估算')).toBeVisible()
     expect(paidCloudRow.getByText('$0.0042')).toBeVisible()
     expect(paidCloudRow.queryByText('免费')).not.toBeInTheDocument()

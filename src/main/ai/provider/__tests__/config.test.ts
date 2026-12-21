@@ -11,7 +11,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type CherryInProviderSettings, createCherryIn } from '@cherrystudio/ai-sdk-provider'
 import { readProviderRegistry, RegistryLoader } from '@cherrystudio/provider-registry/node'
 import { mergePresetModel } from '@data/services/ProviderRegistryService'
-import type * as CherryCloudProviderModule from '@main/ai/provider/cherryCloud'
 import {
   CHERRY_CLOUD_MODEL_GROUP,
   CHERRY_CLOUD_PROVIDER_ID,
@@ -45,10 +44,7 @@ const { resolveApiKeyMock, getAuthConfigMock, getByProviderIdMock } = vi.hoisted
   getAuthConfigMock: vi.fn<(providerId: string) => AuthConfig | null>(),
   getByProviderIdMock: vi.fn()
 }))
-const { buildCherryCloudProviderConfigMock, getCopilotTokenMock } = vi.hoisted(() => ({
-  buildCherryCloudProviderConfigMock: vi.fn(),
-  getCopilotTokenMock: vi.fn()
-}))
+const { getCopilotTokenMock } = vi.hoisted(() => ({ getCopilotTokenMock: vi.fn() }))
 
 vi.mock('@main/data/services/ProviderService', () => ({
   providerService: {
@@ -58,11 +54,6 @@ vi.mock('@main/data/services/ProviderService', () => ({
   }
 }))
 
-vi.mock('@main/ai/provider/cherryCloud', async (importOriginal) => ({
-  ...(await importOriginal<typeof CherryCloudProviderModule>()),
-  buildCherryCloudProviderConfig: buildCherryCloudProviderConfigMock
-}))
-
 vi.mock('@main/services/CopilotService', () => ({
   copilotService: {
     getToken: getCopilotTokenMock
@@ -70,8 +61,7 @@ vi.mock('@main/services/CopilotService', () => ({
 }))
 
 // Import the SUT after the mock is declared.
-const { providerToAiSdkConfig, resolveProviderAiSdkConfig } = await import('../config')
-const { ModelUnavailableError } = await import('../cherryCloud')
+const { ModelUnavailableError, providerToAiSdkConfig, resolveProviderAiSdkConfig } = await import('../config')
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -82,10 +72,6 @@ beforeEach(() => {
       : { attribution: 'explicit', id: 'test-key', masked: 'sk-t****-key' }
   }))
   getAuthConfigMock.mockReturnValue(null)
-  buildCherryCloudProviderConfigMock.mockReturnValue({
-    providerId: 'anthropic',
-    providerSettings: { baseURL: 'https://cloud.cherryai.com.cn/v1', apiKey: 'managed-session' }
-  })
   getCopilotTokenMock.mockResolvedValue({ token: 'copilot-token' })
 })
 
@@ -198,7 +184,7 @@ describe('providerToAiSdkConfig — builder dispatch matrix', () => {
   )
 
   it.each([ENDPOINT_TYPE.ANTHROPIC_MESSAGES, ENDPOINT_TYPE.OPENAI_CHAT_COMPLETIONS])(
-    'passes managed Cherry Cloud %s models to its credential-free transport',
+    'retires managed Cherry Cloud %s models instead of routing them upstream',
     async (endpointType) => {
       const provider = makeProvider({ id: CHERRY_CLOUD_PROVIDER_ID, presetProviderId: CHERRYAI_PROVIDER_ID })
       const model = makeModel({
@@ -209,10 +195,7 @@ describe('providerToAiSdkConfig — builder dispatch matrix', () => {
         endpointTypes: [endpointType]
       })
 
-      const resolved = await resolveProviderAiSdkConfig(provider, model)
-
-      expect(resolved.credentialReceipt).toEqual({ attribution: 'unknown' })
-      expect(buildCherryCloudProviderConfigMock.mock.calls[0][0]).toBe(endpointType)
+      await expect(resolveProviderAiSdkConfig(provider, model)).rejects.toThrow(ModelUnavailableError)
       expect(resolveApiKeyMock).not.toHaveBeenCalled()
     }
   )
@@ -227,7 +210,6 @@ describe('providerToAiSdkConfig — builder dispatch matrix', () => {
     })
 
     await expect(resolveProviderAiSdkConfig(provider, model)).rejects.toThrow(ModelUnavailableError)
-    expect(buildCherryCloudProviderConfigMock).not.toHaveBeenCalled()
     expect(resolveApiKeyMock).not.toHaveBeenCalled()
   })
 
@@ -241,7 +223,6 @@ describe('providerToAiSdkConfig — builder dispatch matrix', () => {
     })
 
     await expect(resolveProviderAiSdkConfig(provider, model)).rejects.toThrow(ModelUnavailableError)
-    expect(buildCherryCloudProviderConfigMock).not.toHaveBeenCalled()
     expect(resolveApiKeyMock).not.toHaveBeenCalled()
   })
 

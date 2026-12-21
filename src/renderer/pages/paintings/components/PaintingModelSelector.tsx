@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Avatar, AvatarFallback, Button } from '@cherrystudio/ui'
 import { useIcon } from '@cherrystudio/ui/icons'
 import { cn } from '@cherrystudio/ui/lib/utils'
-import { CherryCloudModelSelector as ModelSelector } from '@renderer/components/cherryCloud/CherryCloudModelSelector'
+import { ModelSelector } from '@renderer/components/ModelSelector'
 import { getProviderDisplayName, type ModelSelectorFilter } from '@renderer/components/ModelSelector'
 import { useModels } from '@renderer/hooks/useModel'
 import { useProviders } from '@renderer/hooks/useProvider'
@@ -76,7 +76,6 @@ const PaintingModelSelector: FC<PaintingModelSelectorProps> = ({ className, pain
       )}
       <ModelSelector
         allowPresentationSwitch
-        showSubscriptionOffers={false}
         open={open}
         onOpenChange={setOpen}
         multiple={false}

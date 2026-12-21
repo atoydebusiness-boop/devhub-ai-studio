@@ -14,7 +14,6 @@ import { RightPanelShortcut } from '@renderer/components/chat/panes/Shell'
 import { ConversationGreeting } from '@renderer/components/chat/shell/ConversationGreeting'
 import ConversationStageCenter from '@renderer/components/chat/shell/ConversationStageCenter'
 import { ConversationTopBarPortal } from '@renderer/components/chat/shell/ConversationTopBarPortal'
-import { shouldSuggestSubscriptionModel } from '@renderer/components/composer/subscriptionModelSuggestion'
 import type {
   ChatComposerResolvedContext,
   ChatContextUsageSource,
@@ -29,7 +28,6 @@ import { SiblingsProvider } from '@renderer/hooks/SiblingsContext'
 import { useTopicMessages } from '@renderer/hooks/useTopicMessages'
 import { EVENT_NAMES, EventEmitter } from '@renderer/services/EventService'
 import type { Topic } from '@renderer/types/topic'
-import { endsWithProviderQuotaError } from '@renderer/utils/message/providerQuotaError'
 import { isDataApiNotFoundError } from '@shared/data/api/errors'
 import type { CherryUIMessage, Message as SharedMessage } from '@shared/data/types/message'
 import { isUniqueModelId, type UniqueModelId } from '@shared/data/types/model'
@@ -314,14 +312,6 @@ const ChatContentInner: FC<InnerProps> = ({
     }
     return { contextTokens, modelId }
   }, [activeNodeId, isHistoryStale, uiMessages])
-  const suggestSubscriptionModel = useMemo(
-    () => !isHistoryStale && shouldSuggestSubscriptionModel(runtime.messages, runtime.partsByMessageId),
-    [isHistoryStale, runtime.messages, runtime.partsByMessageId]
-  )
-  const providerQuotaExhausted = useMemo(
-    () => !isHistoryStale && endsWithProviderQuotaError(uiMessages, activeNodeId),
-    [activeNodeId, isHistoryStale, uiMessages]
-  )
 
   const lastUsedModelId = useMemo<UniqueModelId | null>(() => {
     for (let index = uiMessages.length - 1; index >= 0; index--) {
@@ -481,7 +471,6 @@ const ChatContentInner: FC<InnerProps> = ({
       contextUsage={contextUsage}
       lastUsedModelId={lastUsedModelId}
       lastUsedModelPending={isHistoryLoading || isHistoryStale}
-      providerQuotaExhausted={providerQuotaExhausted}
       onSend={runtime.sendMessage}
       chatTarget={runtime.composerChatTarget}
       onNewTopic={onNewTopic}
@@ -489,7 +478,6 @@ const ChatContentInner: FC<InnerProps> = ({
       assistantContext={assistantContext}
       providers={providers}
       onConversationControlsChange={handleConversationControlsChange}
-      suggestSubscriptionModel={suggestSubscriptionModel}
     />
   ) : (
     <ChatComposerSlot
@@ -498,7 +486,6 @@ const ChatContentInner: FC<InnerProps> = ({
       contextUsage={contextUsage}
       lastUsedModelId={lastUsedModelId}
       lastUsedModelPending={isHistoryLoading || isHistoryStale}
-      providerQuotaExhausted={providerQuotaExhausted}
       onSend={runtime.sendMessage}
       chatTarget={runtime.composerChatTarget}
       onNewTopic={onNewTopic}
@@ -508,7 +495,6 @@ const ChatContentInner: FC<InnerProps> = ({
       assistantContext={assistantContext}
       providers={providers}
       onConversationControlsChange={handleConversationControlsChange}
-      suggestSubscriptionModel={suggestSubscriptionModel}
     />
   )
   const placement = runtime.shouldRenderHomeComposer ? 'home' : 'docked'

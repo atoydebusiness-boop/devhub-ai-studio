@@ -4,10 +4,28 @@ import { describe, expect, it } from 'vitest'
 
 import { agentTable, type InsertAgentRow } from '@data/db/schemas/agent'
 import { appStateTable } from '@data/db/schemas/appState'
+import { userModelTable } from '@data/db/schemas/userModel'
+import { userProviderTable } from '@data/db/schemas/userProvider'
 import { seeders } from '@data/db/seeding/seederRegistry'
-import { CherryAiDefaultModelSeeder } from '@data/db/seeding/seeders/cherryaiDefaultModelSeeder'
 import { SeedRunner } from '@data/db/seeding/SeedRunner'
-import { CHERRYAI_DEFAULT_UNIQUE_MODEL_ID } from '@shared/data/presets/cherryai'
+import {
+  CHERRYAI_DEFAULT_MODEL_ID,
+  CHERRYAI_DEFAULT_UNIQUE_MODEL_ID,
+  CHERRYAI_PROVIDER_ID
+} from '@shared/data/presets/cherryai'
+
+function seedLegacyCherryAiModel(db: ReturnType<typeof setupTestDatabase>['db']) {
+  db.insert(userProviderTable).values({ providerId: CHERRYAI_PROVIDER_ID, name: 'CherryAI', orderKey: 'a0' }).run()
+  db.insert(userModelTable)
+    .values({
+      id: CHERRYAI_DEFAULT_UNIQUE_MODEL_ID,
+      providerId: CHERRYAI_PROVIDER_ID,
+      modelId: CHERRYAI_DEFAULT_MODEL_ID,
+      presetModelId: CHERRYAI_DEFAULT_MODEL_ID,
+      orderKey: 'a0'
+    })
+    .run()
+}
 
 describe('CherryDoctorRuntimeUpgradeSeeder', () => {
   const dbh = setupTestDatabase()
@@ -29,7 +47,7 @@ describe('CherryDoctorRuntimeUpgradeSeeder', () => {
   }
 
   it('upgrades the existing Doctor on startup while preserving its model and configuration', () => {
-    new CherryAiDefaultModelSeeder().run(dbh.db)
+    seedLegacyCherryAiModel(dbh.db)
     dbh.db
       .insert(appStateTable)
       .values({ key: 'seedRunner:bootstrapCompleted', value: { completedAt: 1 } })

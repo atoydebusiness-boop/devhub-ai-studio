@@ -8,9 +8,3 @@ export class RelayAdmissionError extends Error {
     super(status)
   }
 }
-
-export interface OfficialRelayRoute {
-  origin: string
-  getAccessGrant(signal: AbortSignal): Promise<string>
-  invalidateAccessGrant(grant: string): void
-}

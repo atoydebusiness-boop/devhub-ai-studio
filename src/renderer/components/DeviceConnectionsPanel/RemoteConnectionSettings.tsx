@@ -24,12 +24,10 @@ import {
   settingsSelectContentClassName
 } from '@renderer/components/settingsLayoutStyles'
 import { SettingDivider, SettingRow, SettingTitleExternalLink } from '@renderer/components/SettingsPrimitives'
-import { useCherryAccountSession } from '@renderer/hooks/useCherryAccountSession'
-import { startCherryCloudSubscription } from '@renderer/services/cherryCloudSubscription'
 
 import type { useRelayPreferences } from './useRelayPreferences'
 
-type RelayChoice = 'off' | 'official' | 'custom'
+type RelayChoice = 'off' | 'custom'
 
 export function RemoteConnectionSettings({
   preferences,
@@ -69,28 +67,13 @@ export function RemoteConnectionSettings({
     isSaving
   } = preferences
   const isPersistedCustom = mode === 'custom' || (mode === 'auto' && !!origin)
-  const persistedRelayChoice: RelayChoice = !enabled ? 'off' : isPersistedCustom ? 'custom' : 'official'
+  const persistedRelayChoice: RelayChoice = enabled && isPersistedCustom ? 'custom' : 'off'
   const [isConfiguringCustom, setIsConfiguringCustom] = useState(false)
   const relayChoice: RelayChoice = isConfiguringCustom ? 'custom' : persistedRelayChoice
-  const isOfficialSelected = relayChoice === 'official'
 
   const identityFailure = useSharedCacheValue('feature.remote_access.identity_failure')
   const runtime = useSharedCacheValue('feature.remote_access.relay_status')?.status
-  const {
-    status: account,
-    loadState,
-    login,
-    isAuthorizing
-  } = useCherryAccountSession(isOfficialSelected || runtime === 'sign_in_required')
-
-  const isLoginRequired =
-    isOfficialSelected &&
-    (runtime === 'sign_in_required' ||
-      (runtime !== 'connected' && runtime !== 'entitlement_required' && !!account && account.phase !== 'signed-in'))
-  const isAccountLoading = isOfficialSelected && runtime !== 'connected' && !isLoginRequired && loadState === 'loading'
-  const isPlanRequired = isOfficialSelected && enabled && runtime === 'entitlement_required'
   const isCustomActive = enabled && isPersistedCustom
-  const isOfficialConnected = isOfficialSelected && enabled && runtime === 'connected'
   const isCustomConnected = relayChoice === 'custom' && isCustomActive && runtime === 'connected'
 
   const [isInvalid, setIsInvalid] = useState(false)
@@ -133,11 +116,6 @@ export function RemoteConnectionSettings({
       if (enabled) await save({ enabled: false })
       return
     }
-    await save({ mode: 'official', enabled: true })
-  }
-
-  const signIn = async () => {
-    if (enabled || (await save({ mode: 'official', enabled: true }))) await login()
   }
 
   const relayDescription =
@@ -149,29 +127,6 @@ export function RemoteConnectionSettings({
 
   const relayInlineStatus = (() => {
     if (relayChoice === 'off' || (identityFailure && runtime === 'unavailable')) return null
-    if (relayChoice === 'official') {
-      if (isAccountLoading) {
-        return <span className="text-xs text-muted-foreground">{t('common.loading')}</span>
-      }
-      if (isLoginRequired) {
-        return <span className="text-xs text-muted-foreground">{t('deviceConnections.relay.status.disconnected')}</span>
-      }
-      if (isPlanRequired) {
-        return null
-      }
-      if (isOfficialConnected) {
-        return (
-          <span className="inline-flex items-center gap-1.5 text-xs text-success">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-success" />
-            {t('deviceConnections.relay.status.connected')}
-          </span>
-        )
-      }
-      if (enabled && runtime === 'unavailable') {
-        return <span className="text-xs text-warning">{t('deviceConnections.relay.status.unavailable')}</span>
-      }
-      return <span className="text-xs text-muted-foreground">{t('deviceConnections.relay.status.connecting')}</span>
-    }
     if (isCustomConnected) {
       return (
         <span className="inline-flex items-center gap-1.5 text-xs text-success">
@@ -208,40 +163,19 @@ export function RemoteConnectionSettings({
             value={relayChoice}
             disabled={isSaving}
             onValueChange={(next) => {
-              if (next === 'off' || next === 'official' || next === 'custom') void selectRelayMode(next)
+              if (next === 'off' || next === 'custom') void selectRelayMode(next)
             }}>
             <SelectTrigger id={relayModeId} size="sm" className={settingsControlClasses.field}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end" position="popper" className={settingsSelectContentClassName}>
               <SelectItem value="off">{t('deviceConnections.relay.off')}</SelectItem>
-              <SelectItem value="official">{t('deviceConnections.relay.title')}</SelectItem>
               <SelectItem value="custom">{t('deviceConnections.setup.self_hosted')}</SelectItem>
             </SelectContent>
           </Select>
         </SettingRow>
 
-        {(relayChoice === 'custom' || isLoginRequired || isPlanRequired) && (
-          <SettingDivider className={settingsFlatDividerClassName} />
-        )}
-
-        {isLoginRequired && (
-          <SettingRow>
-            <span className="text-xs text-muted-foreground">{t('deviceConnections.relay.status.signInPrompt')}</span>
-            <Button size="sm" disabled={isSaving} loading={isAuthorizing} onClick={() => void signIn()}>
-              {t('deviceConnections.setup.login')}
-            </Button>
-          </SettingRow>
-        )}
-
-        {isPlanRequired && (
-          <SettingRow>
-            <span className="text-xs text-warning">{t('deviceConnections.relay.status.entitlement_required')}</span>
-            <Button size="sm" onClick={() => void startCherryCloudSubscription()}>
-              {t('deviceConnections.relay.view_plans')}
-            </Button>
-          </SettingRow>
-        )}
+        {relayChoice === 'custom' && <SettingDivider className={settingsFlatDividerClassName} />}
 
         {relayChoice === 'custom' && (
           <form

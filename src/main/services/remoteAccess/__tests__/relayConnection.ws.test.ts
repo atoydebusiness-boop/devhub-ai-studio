@@ -5,14 +5,8 @@ import { expect, it, onTestFinished, vi } from 'vitest'
 import type * as Ws from 'ws'
 import { WebSocket } from 'ws'
 
-import {
-  defaultRelayLimits,
-  encodeAccessGrant,
-  encodeAccessGrantPayload,
-  relaySubprotocol
-} from '@cherrystudio/relay-protocol'
+import { defaultRelayLimits, relaySubprotocol } from '@cherrystudio/relay-protocol'
 
-import type { OfficialRelayRoute } from '../relayAdmission'
 import { maintainRelayConnection } from '../relayConnection'
 
 const createSocket = vi.hoisted(() => vi.fn())
@@ -46,7 +40,7 @@ class Listener extends EventEmitter {
   }
 }
 
-async function start(official?: OfficialRelayRoute) {
+async function start() {
   const peers: Socket[] = []
   const server = createServer((peer) => {
     peers.push(peer)
@@ -72,7 +66,6 @@ async function start(official?: OfficialRelayRoute) {
   const onStream = vi.fn()
   const done = maintainRelayConnection({
     origin,
-    official,
     hostKey: 'a'.repeat(64),
     signal: controller.signal,
     log,
@@ -130,27 +123,4 @@ it('stops the listener and connecting data socket on external abort', async () =
   await done
   await vi.waitFor(() => expect(socket.readyState).toBe(WebSocket.CLOSED))
   expect(listener.readyState).toBe(WebSocket.CLOSED)
-})
-
-it('refreshes a refused grant and cancels the offer after a second HTTP 401', async () => {
-  const grant = (sub: string) =>
-    encodeAccessGrant(encodeAccessGrantPayload({ v: 1, aud: origin, exp: 2_000_000_000, sub }), new Uint8Array(64))
-  let current = grant('first')
-  const invalidateAccessGrant = vi.fn(() => {
-    current = grant('renewed')
-  })
-  const { listener, peers, onStream, onStatus } = await start({
-    origin,
-    getAccessGrant: async () => current,
-    invalidateAccessGrant
-  })
-  const refusal = 'HTTP/1.1 401 Unauthorized\r\nContent-Length: 0\r\n\r\n'
-  peers[0].end(refusal)
-  await vi.waitFor(() => expect(peers).toHaveLength(2))
-  expect(invalidateAccessGrant).toHaveBeenCalledWith(grant('first'))
-  peers[1].end(refusal)
-  await vi.waitFor(() => expect(onStatus).toHaveBeenLastCalledWith('unavailable', expect.anything()))
-  expect(invalidateAccessGrant).toHaveBeenCalledWith(grant('renewed'))
-  expect(listener.send).toHaveBeenCalledWith(JSON.stringify({ v: 1, type: 'cancel', sessionId }))
-  expect(onStream).not.toHaveBeenCalled()
 })

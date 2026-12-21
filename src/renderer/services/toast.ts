@@ -1,6 +1,5 @@
 import { getToastUtilities, type ToastLabels } from '@cherrystudio/ui'
 import i18n from '@renderer/i18n/resolver'
-import { getCherryCloudErrorPresentation } from '@renderer/utils/cherryCloudErrorPresentation'
 import { isAbortError, providerErrorText } from '@renderer/utils/error'
 import { classifyError, type ErrorCategory } from '@renderer/utils/errorClassifier'
 import {
@@ -51,12 +50,9 @@ function errorFromException(error: unknown, context: ErrorToastContext = {}): st
   const classification = classifyError(serialized, context.provider?.id)
   const category = context.category ?? classification.category
   const provider = context.provider
-  const cloudPresentation = getCherryCloudErrorPresentation(serialized, provider?.id, category)
-  const planQuota = cloudPresentation.quota
   const outputLimit = serialized.i18nKey === 'output_token_limit_reached'
-  const presentation: ErrorToastPresentation =
-    planQuota || outputLimit ? { type: 'warning' } : errorToastPresentations[category]
-  const details = planQuota ? cloudPresentation.text : providerErrorText(serialized)
+  const presentation: ErrorToastPresentation = outputLimit ? { type: 'warning' } : errorToastPresentations[category]
+  const details = providerErrorText(serialized)
   const opensAccountSettings = classification.navTarget === '/settings/profile'
   const configureLabelKey = opensAccountSettings ? 'toast.error.account' : 'toast.error.configure'
   const configure = provider
@@ -85,11 +81,9 @@ function errorFromException(error: unknown, context: ErrorToastContext = {}): st
     key: context.key,
     title: outputLimit
       ? i18n.t('error.output_token_limit_reached')
-      : planQuota
-        ? i18n.t('models.detail.quota_insufficient_for_request')
-        : category === 'unknown'
-          ? details || i18n.t('error.unknown')
-          : i18n.t(diagnosisKey),
+      : category === 'unknown'
+        ? details || i18n.t('error.unknown')
+        : i18n.t(diagnosisKey),
     description:
       [
         context.mcpServer?.name ?? provider?.name,

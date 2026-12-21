@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button, NormalTooltip, Tooltip } from '@cherrystudio/ui'
 import ModelAvatar from '@renderer/components/Avatar/ModelAvatar'
-import { CherryCloudModelSelector as ModelSelector } from '@renderer/components/cherryCloud/CherryCloudModelSelector'
+import { ModelSelector } from '@renderer/components/ModelSelector'
 import { type ModelSelectorAlign, type ModelSelectorFilter } from '@renderer/components/ModelSelector'
 import { ModelSpeedControl, type ModelSpeedControlProps } from '@renderer/components/ModelSpeedControl'
 import { OpenTargetButton } from '@renderer/components/OpenTarget'

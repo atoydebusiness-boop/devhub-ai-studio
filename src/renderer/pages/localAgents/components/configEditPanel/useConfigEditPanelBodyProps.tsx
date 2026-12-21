@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { resolveProviderIconRef, useIcon } from '@cherrystudio/ui/icons'
-import { CherryCloudModelSelector as ModelSelector } from '@renderer/components/cherryCloud/CherryCloudModelSelector'
+import { ModelSelector } from '@renderer/components/ModelSelector'
 import { useCloseBeforeAction } from '@renderer/hooks/useCloseBeforeAction'
 import { getProviderDisplayName, useProviderApiKeys } from '@renderer/hooks/useProvider'
 import { useTheme } from '@renderer/hooks/useTheme'
@@ -86,7 +86,6 @@ export function useConfigEditPanelBodyProps({
       {unknownCliConfigModelHint}
       {unknownCliConfigModelHint && <div className="h-2" />}
       <ModelSelector
-        showSubscriptionOffers={false}
         includeAgentOnlyModels
         multiple={false}
         selectionType="id"

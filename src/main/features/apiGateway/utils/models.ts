@@ -1,9 +1,8 @@
-import { application } from '@application'
 import { modelService } from '@data/services/ModelService'
 import { providerService } from '@data/services/ProviderService'
 import { loggerService } from '@logger'
 import { OAuthAuthenticationRequiredError } from '@main/services/oauth/errors'
-import { isManagedCherryAiDefaultModel, isManagedCherryCloudModel } from '@shared/data/presets/cherryai'
+import { isManagedCherryProviderId } from '@shared/data/presets/cherryai'
 import { type Model, parseUniqueModelId, type UniqueModelId } from '@shared/data/types/model'
 import type { Provider } from '@shared/data/types/provider'
 import { formatGatewayModelId } from '@shared/utils/apiGateway'
@@ -11,7 +10,6 @@ import { isGatewayRoutableModel, isPublicGatewayRoutableModel, stripClaudeContex
 import { isAgentOnlyProvider, isExternalCliProvider, isLoginBasedProvider } from '@shared/utils/provider'
 
 const logger = loggerService.withContext('ApiGatewayModels')
-const CLOUD_CATALOG_WAIT_MS = 1_000
 
 /**
  * OpenAI `/v1/models`-shaped model entry surfaced by the gateway. Defined locally —
@@ -47,25 +45,6 @@ function gatewayModelError(message: string, status: number): Error & { status: n
   const error = new Error(message) as Error & { status: number }
   error.status = status
   return error
-}
-
-async function getGatewayCherryCloudModelIds(): Promise<Set<UniqueModelId>> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    const sync = application.get('CherryCloudService').syncEntitledModelsIfStale()
-    const result = await Promise.race([
-      sync,
-      new Promise<undefined>((resolve) => {
-        timer = setTimeout(resolve, CLOUD_CATALOG_WAIT_MS, undefined)
-      })
-    ])
-    return new Set(result?.gatewayAvailableModelIds)
-  } catch (error) {
-    logger.warn('Failed to check Cherry Cloud gateway model access', error as Error)
-    return new Set()
-  } finally {
-    clearTimeout(timer)
-  }
 }
 
 /** Enabled providers from the data layer (`ProviderService`, not Redux). */
@@ -114,15 +93,7 @@ function transformModelToOpenAi(model: Model, provider?: Provider): ApiModel {
 }
 
 export async function assertGatewayModelAccess(target: ResolvedGatewayModelAddress, address: string): Promise<void> {
-  if (!isManagedCherryCloudModel(target.providerId)) return
-  const snapshot = await application
-    .get('CherryCloudService')
-    .syncEntitledModelsIfStale()
-    .catch((error: unknown) => {
-      logger.warn('Failed to check Cherry Cloud gateway model access', error as Error)
-      return undefined
-    })
-  if (!snapshot?.gatewayAvailableModelIds?.includes(target.uniqueModelId)) {
+  if (isManagedCherryProviderId(target.providerId)) {
     throw gatewayModelError(`Model "${address}" is not available through the API gateway`, 400)
   }
 }
@@ -139,8 +110,8 @@ export async function resolveGatewayModelAddress(
 
   const providerId = modelAddress.slice(0, sepIdx)
   const apiModelId = modelAddress.slice(sepIdx + 1)
-  if (isManagedCherryAiDefaultModel(providerId, apiModelId)) {
-    throw gatewayModelError('CherryAI managed default model is not available through the API gateway', 400)
+  if (isManagedCherryProviderId(providerId)) {
+    throw gatewayModelError(`Model "${modelAddress}" is not available through the API gateway`, 400)
   }
 
   let provider: Provider
@@ -186,9 +157,6 @@ export async function resolveGatewayModelAddress(
 export async function getGatewayModelCatalog(): Promise<{ apiModel: ApiModel; name: string; model: Model }[]> {
   try {
     const providers = getAvailableProviders()
-    const gatewayCloudModels = providers.some((provider) => isManagedCherryCloudModel(provider.id))
-      ? await getGatewayCherryCloudModelIds()
-      : null
     const models = await listAllAvailableModels(providers)
 
     // Deduplicate by the gateway-addressable id ("providerId:apiModelId").
@@ -204,7 +172,7 @@ export async function getGatewayModelCatalog(): Promise<{ apiModel: ApiModel; na
       if (!isPublicGatewayRoutableModel(model)) {
         continue
       }
-      if (isManagedCherryCloudModel(model.providerId) && !gatewayCloudModels?.has(model.id)) {
+      if (isManagedCherryProviderId(model.providerId)) {
         continue
       }
 

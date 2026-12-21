@@ -25,7 +25,6 @@ import {
   type AiUsageRecordModality,
   getAiUsageRecordTotalTokens
 } from '@shared/data/types/aiUsageRecord'
-import type { UniqueModelId } from '@shared/data/types/model'
 import { isFreeUsageRecord } from '@shared/utils/usagePricing'
 
 import { displayModelId, getGenerationTokensPerSecond } from './usageAnalytics'
@@ -62,7 +61,6 @@ interface UsageEntriesTableProps {
   timeFormatter: Intl.DateTimeFormat
   activeFilterLabel?: string
   onClearFilter?: () => void
-  isCherryCloudModelFree?: (uniqueModelId: UniqueModelId) => boolean | undefined
 }
 
 export function UsageEntriesTable({
@@ -80,8 +78,7 @@ export function UsageEntriesTable({
   dateFormatter,
   timeFormatter,
   activeFilterLabel,
-  onClearFilter,
-  isCherryCloudModelFree
+  onClearFilter
 }: UsageEntriesTableProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.resolvedLanguage
@@ -197,7 +194,7 @@ export function UsageEntriesTable({
                   const providerName = getProviderInfo(entry.providerId ?? '', entry.providerName).name || EMPTY_VALUE
                   const createdAt = new Date(entry.createdAt)
                   const createdAtLabel = `${dateFormatter.format(createdAt)} ${timeFormatter.format(createdAt)}`
-                  const isFree = isFreeUsageRecord(entry, { isCherryCloudModelFree })
+                  const isFree = isFreeUsageRecord(entry)
                   const formattedCost =
                     entry.cost !== null && entry.cost !== undefined ? formatCost(entry.cost, entry.costCurrency) : null
 

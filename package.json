@@ -2,8 +2,9 @@
   "name": "DevHubAIStudio",
   "version": "2.2.10-devhub.1",
   "private": true,
-  "description": "DevHub AI Studio \u2014 chat e agentes de IA no seu computador, com o passe DevHub Brasil ou suas pr\u00f3prias chaves.",
+  "description": "DevHub AI Studio — chat e agentes de IA no seu computador, com o passe DevHub Brasil ou suas próprias chaves.",
   "homepage": "https://devhubbrasil.com",
+  "license": "AGPL-3.0-only",
   "author": "DevHub Brasil <contato@devhubbrasil.com>",
   "main": "./out/main/main.js",
   "scripts": {
@@ -220,7 +221,6 @@
     "@changesets/cli": "^3.0.3",
     "@changesets/config": "^4.0.1",
     "@changesets/read": "^1.0.1",
-    "@cherryinternal/accounts-portal": "0.3.1",
     "@cherrystudio/agent-runtime": "workspace:*",
     "@cherrystudio/agent-runtime-acp": "workspace:*",
     "@cherrystudio/agent-runtime-amp-acp": "workspace:*",
@@ -649,6 +649,5 @@
     "node": ">=26.15.1 <27"
   },
   "packageManager": "pnpm@12.6.0+sha512.3ef68f951cb111ac204b4a5a16f0b2ddf0da56a96e0413e81d855d9f0b55ef926714709028e1cd00c405c2c5fb7b9e8ec4dc46777c805d0373c2f2ff00fd20ec",
-  "desktopName": "CherryStudio.desktop",
-  "license": "AGPL-3.0-only"
+  "desktopName": "CherryStudio.desktop"
 }

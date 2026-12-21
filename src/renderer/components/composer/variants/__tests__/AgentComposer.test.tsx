@@ -21,7 +21,6 @@ import { dataApiService } from '@data/DataApiService'
 import { ChatSidePaddingProvider } from '@renderer/components/chat/layout/ChatLayoutModeContext'
 import type * as ModelSpeedControlModule from '@renderer/components/ModelSpeedControl'
 import SendMessageButton from '@renderer/components/SendMessageButton'
-import type { CherryCloudQuotaExhaustion } from '@renderer/hooks/useCherryCloudQuotaExhaustion'
 import enUs from '@renderer/i18n/locales/en-us.json'
 import zhCn from '@renderer/i18n/locales/zh-cn.json'
 import { handOffAgentDraft } from '@renderer/services/agentDraftHandoff'
@@ -43,7 +42,7 @@ import type { ContextUsageDisplayFormat } from '@shared/data/preference/preferen
 import { getDefaultValue } from '@shared/data/preference/preferenceUtils'
 import type { KnowledgeBase } from '@shared/data/types/knowledge'
 import type { FileUIPart } from '@shared/data/types/message'
-import { createUniqueModelId, type Model, MODEL_CAPABILITY } from '@shared/data/types/model'
+import { type Model, MODEL_CAPABILITY } from '@shared/data/types/model'
 import { type AbsoluteFilePath, FILE_TYPE } from '@shared/types/file'
 import type { LocalSkill } from '@shared/types/skill'
 
@@ -68,7 +67,6 @@ type SpeedControlProps = ComponentProps<typeof ModelSpeedControlModule.ModelSpee
 const mocks = vi.hoisted(() => ({
   translate: undefined as ((key: string, fallback?: string) => string) | undefined,
   contextUsageFormat: undefined as ContextUsageDisplayFormat | undefined,
-  quotaExhaustion: null as CherryCloudQuotaExhaustion | null,
   exhaustedTargets: new Set<string>(),
   availabilityRevision: 1,
   screenshotEnabled: false,
@@ -606,27 +604,6 @@ vi.mock('@renderer/hooks/useProvider', () => ({
   useProviderDisplayName: (providerId?: string) => (providerId ? mocks.providerNames[providerId] : '')
 }))
 
-vi.mock('@renderer/hooks/useCherryCloudModelAvailability', () => ({
-  useCherryCloudModelAvailability: () => ({
-    availabilityFreshness: 'fresh',
-    scopeId: 'account-scope',
-    revision: mocks.availabilityRevision,
-    isModelUnavailable: (model: Pick<Model, 'id' | 'providerId'>) => mocks.exhaustedTargets.has(model.id)
-  })
-}))
-
-vi.mock('../../ProviderQuotaNotice', () => ({
-  ProviderQuotaNotice: () => <div data-testid="provider-quota-notice" />
-}))
-
-vi.mock('@renderer/hooks/useCherryCloudPlans', () => ({
-  useCherryCloudPlans: () => ({ plansQuery: { data: undefined } })
-}))
-
-vi.mock('@renderer/hooks/useCherryCloudQuotaExhaustion', () => ({
-  useCherryCloudQuotaExhaustion: () => mocks.quotaExhaustion
-}))
-
 vi.mock('@renderer/hooks/command', () => ({
   useCommandRuntime: () => ({ execute: mocks.executeCommand }),
   useCommandHandler: (key: string, handler: () => void, options?: Record<string, unknown>) => {
@@ -639,17 +616,6 @@ vi.mock('@renderer/components/Avatar/ModelAvatar', () => ({
   default: ({ size }: { size?: number }) => <span data-testid="model-avatar" data-size={size} />,
   ModelAvatar: ({ size }: { size?: number }) => <span data-testid="model-avatar" data-size={size} />
 }))
-
-vi.mock('@renderer/hooks/cherryCloud/useHasCurrentPaidPlan', () => ({
-  useHasCurrentPaidPlan: (enabled: boolean) => enabled
-}))
-
-vi.mock('@renderer/components/cherryCloud/CherryCloudModelSelector', async () => {
-  const selector = await import('@renderer/components/ModelSelector')
-  return {
-    CherryCloudModelSelector: selector.ModelSelector
-  }
-})
 
 vi.mock('@renderer/components/ModelSelector', () => ({
   ModelSelector: ({ onSelect, trigger, open, onOpenChange, shortcut }: any) => (
@@ -856,7 +822,6 @@ describe('AgentComposer', () => {
   beforeEach(() => {
     mocks.translate = undefined
     mocks.contextUsageFormat = getDefaultValue('chat.input.context_usage_format')
-    mocks.quotaExhaustion = null
     mocks.exhaustedTargets.clear()
     mocks.availabilityRevision = 1
     MockCacheUtils.resetMocks()
@@ -1075,57 +1040,6 @@ describe('AgentComposer', () => {
     catalog = enUs
     rerender(<AgentComposer {...props} />)
     expect(mocks.surfaceProps?.placeholder).toBe(enUs[key])
-  })
-
-  it('blocks sending and shows the quota notice while the current model is out of quota', () => {
-    mocks.quotaExhaustion = { reason: 'quota_exhausted', isFreeModel: true, isSubscribed: false }
-
-    render(
-      <AgentComposer
-        agentId="agent-1"
-        sessionId="session-1"
-        sendMessage={mocks.sendMessage}
-        stop={mocks.stop}
-        isStreaming={false}
-      />
-    )
-
-    expect(mocks.surfaceProps?.sendDisabled).toBe(true)
-    // The notice explains the block; a send-blocked toast would repeat it.
-    expect(mocks.surfaceProps?.sendBlockedReason).toBeUndefined()
-    render(<>{mocks.surfaceProps?.queueContent}</>)
-    expect(screen.getByRole('button', { name: 'settings.subscription.go_to_subscribe' })).toBeInTheDocument()
-  })
-
-  it('switches the session model from the notice after the latest reply failed at its provider', async () => {
-    render(
-      <AgentComposer
-        agentId="agent-1"
-        sessionId="session-1"
-        sendMessage={mocks.sendMessage}
-        stop={mocks.stop}
-        canChangeModel
-        isStreaming={false}
-        messages={[
-          { id: 'u1', role: 'user', parts: [{ type: 'text', text: 'hi' }], metadata: {} },
-          {
-            id: 'a1',
-            role: 'assistant',
-            parts: [{ type: 'data-error', data: { message: 'Invalid API key', statusCode: 401 } }],
-            metadata: { modelId: 'anthropic::claude-sonnet-4-5', status: 'error' }
-          }
-        ]}
-      />
-    )
-    render(<>{mocks.surfaceProps?.queueContent}</>)
-    const notice = screen.getByRole('status')
-    fireEvent.click(within(notice).getByRole('button', { name: 'chat.input.subscription_notice.switch' }))
-    fireEvent.click(await within(notice).findByText('select model 2'))
-
-    expect(mocks.updateSession).toHaveBeenCalledWith(
-      { id: 'session-1', model: 'anthropic::claude-opus-4' },
-      { showSuccessToast: false }
-    )
   })
 
   describe('Work image input', () => {
@@ -1351,38 +1265,6 @@ describe('AgentComposer', () => {
     })
   })
 
-  it('suggests a subscription after a provider ran out of quota, until the user sends or moves to Cherry Cloud', () => {
-    const queueHasNotice = () => {
-      const { unmount } = render(<>{mocks.surfaceProps?.queueContent}</>)
-      const shown = screen.queryByTestId('provider-quota-notice') !== null
-      unmount()
-      return shown
-    }
-    const composer = (props: { isStreaming: boolean; resolvedModel?: Model }) => (
-      <AgentComposer
-        agentId="agent-1"
-        sessionId="session-1"
-        sendMessage={mocks.sendMessage}
-        stop={mocks.stop}
-        providerQuotaExhausted
-        {...props}
-      />
-    )
-
-    const { rerender } = render(composer({ isStreaming: false, resolvedModel: model }))
-    expect(queueHasNotice()).toBe(true)
-
-    rerender(composer({ isStreaming: true, resolvedModel: model }))
-    expect(queueHasNotice()).toBe(false)
-
-    const cloudModel = {
-      ...model,
-      id: createUniqueModelId('cherryai-subscription', 'qwen'),
-      providerId: 'cherryai-subscription'
-    }
-    rerender(composer({ isStreaming: false, resolvedModel: cloudModel }))
-    expect(queueHasNotice()).toBe(false)
-  })
   it('receives a screenshot and optional text into the Agent draft without sending', async () => {
     mocks.screenshotEnabled = true
     render(

@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, Checkbox } from '@cherrystudio/ui'
-import { CherryCloudModelSelector as ModelSelector } from '@renderer/components/cherryCloud/CherryCloudModelSelector'
+import { ModelSelector } from '@renderer/components/ModelSelector'
 import {
   CLAUDE_MODEL_ROLES,
   gatewayExpectedModel,
@@ -339,7 +339,6 @@ const ClaudeRoleModelSelector: FC<{
   return (
     <div className="min-w-0 flex-1">
       <ModelSelector
-        showSubscriptionOffers={false}
         includeAgentOnlyModels
         multiple={false}
         selectionType="id"

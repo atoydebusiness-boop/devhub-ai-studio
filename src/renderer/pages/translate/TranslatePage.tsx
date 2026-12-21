@@ -9,7 +9,7 @@ import { useIcon } from '@cherrystudio/ui/icons'
 import { useCache } from '@data/hooks/useCache'
 import { usePreference } from '@data/hooks/usePreference'
 import { loggerService } from '@logger'
-import { CherryCloudModelSelector as ModelSelector } from '@renderer/components/cherryCloud/CherryCloudModelSelector'
+import { ModelSelector } from '@renderer/components/ModelSelector'
 import { type ModelSelectorFilter } from '@renderer/components/ModelSelector'
 import { ModelSpeedControl } from '@renderer/components/ModelSpeedControl'
 import { Navbar } from '@renderer/components/Navbar'
@@ -17,7 +17,6 @@ import TranslateSettings from '@renderer/components/translate/TranslateSettings'
 import { useTranslateReasoningEffort } from '@renderer/components/translate/useTranslateReasoningEffort'
 import { workspaceToolClassName } from '@renderer/components/workspaceLayoutStyles'
 import { detectLanguageOrUnknown, useDetectLang, useTranslate, useTranslateHistory } from '@renderer/hooks/translate'
-import { useCherryCloudModelAvailability } from '@renderer/hooks/useCherryCloudModelAvailability'
 import { useDrag } from '@renderer/hooks/useDrag'
 import { useFileProcessingTask } from '@renderer/hooks/useFileProcessingTask'
 import { useFiles } from '@renderer/hooks/useFiles'
@@ -47,6 +46,7 @@ import {
   BABELDOC_TOOL_NAME,
   getBabelDocInstallationStatus
 } from '@shared/data/presets/binaryTools'
+import { isManagedCherryProviderId } from '@shared/data/presets/cherryai'
 import { BUILTIN_LANGUAGE } from '@shared/data/presets/translateLanguages'
 import type { FileProcessingTaskId } from '@shared/data/types/fileProcessing'
 import { isUniqueModelId, type Model as SelectorModel, type UniqueModelId } from '@shared/data/types/model'
@@ -317,7 +317,10 @@ const TranslatePage: FC = () => {
       ? candidateModel
       : undefined
   const usesPdfGateway = isPdfMode && babelDoc.availability !== 'missing'
-  const { isModelGatewayAvailable } = useCherryCloudModelAvailability(usesPdfGateway)
+  const isModelGatewayAvailable = useCallback(
+    (model: { providerId: string }) => !isManagedCherryProviderId(model.providerId),
+    []
+  )
   const isSelectedPdfModelRoutable =
     !!selectedModel && isGatewayRoutableModel(selectedModel) && isModelGatewayAvailable(selectedModel)
   const selectedModelIcon = useIcon(selectedModel ? getModelLogoRef(selectedModel) : undefined)
@@ -993,7 +996,6 @@ const TranslatePage: FC = () => {
               value={selectedModel?.id}
               onSelect={handleModelIdSelect}
               filter={modelSelectorFilter}
-              forUtilityTask
               showTagFilter={false}
               showPinnedModels
               prioritizedProviderIds={PRIORITIZED_PROVIDER_IDS}

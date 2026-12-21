@@ -4,7 +4,6 @@ import { CURSOR_AUTO_MODEL_ID, cursorPreset, resolveCursorModelId } from '@cherr
 import { usePreference } from '@data/hooks/usePreference'
 import { useUpdateAgent } from '@renderer/hooks/agent/useAgent'
 import { useApiGatewayProvider } from '@renderer/hooks/useApiGatewayProvider'
-import { useCherryCloudModelAvailability } from '@renderer/hooks/useCherryCloudModelAvailability'
 import { useModels } from '@renderer/hooks/useModel'
 import { useProviders } from '@renderer/hooks/useProvider'
 import { ipcApi } from '@renderer/ipc'
@@ -17,7 +16,7 @@ import {
   getLocalAgentLaunchBinding,
   getLocalAgentModelStorage
 } from '@shared/ai/localAgentModel'
-import { isManagedCherryCloudModel } from '@shared/data/presets/cherryai'
+import { isManagedCherryProviderId } from '@shared/data/presets/cherryai'
 import type { AgentEntity } from '@shared/data/types/agent'
 import { isUniqueModelId, parseUniqueModelId } from '@shared/data/types/model'
 import { CLI_API_GATEWAY_PROVIDER_ID, CodeCli, DEEPSEEK_HARNESS_GATEWAY_ROUTE } from '@shared/types/codeCli'
@@ -76,9 +75,7 @@ export function useLocalAgentModelSelection(
   })
   const providerById = new Map(providers.map((provider) => [provider.id, provider]))
   const gatewayProviders = getGatewayProviderIds(providers)
-  const { isModelGatewayAvailable } = useCherryCloudModelAvailability(
-    supportsGateway && [...gatewayProviders].some(isManagedCherryCloudModel)
-  )
+  const isModelGatewayAvailable = (model: { providerId: string }) => !isManagedCherryProviderId(model.providerId)
   const gatewayModels =
     gatewayAtLaunch || (gateway && managedDeepSeekHarness)
       ? models.filter((model) => isCliGatewayModel(gatewayProviders, model) && isModelGatewayAvailable(model))
@@ -148,7 +145,7 @@ export function useLocalAgentModelSelection(
         : undefined,
       source: gatewayModelId ? 'gateway' : 'native',
       restriction:
-        providerId && isManagedCherryCloudModel(providerId) ? t('settings.doctor.error_category.model') : undefined
+        providerId && isManagedCherryProviderId(providerId) ? t('settings.doctor.error_category.model') : undefined
     })
   }
   const select = async (agent: AgentEntity, id?: string) => {

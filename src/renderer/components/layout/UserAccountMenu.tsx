@@ -26,11 +26,9 @@ import { usePersistCache } from '@data/hooks/useCache'
 import { usePreference } from '@data/hooks/usePreference'
 import { loggerService } from '@logger'
 import useAvatar from '@renderer/hooks/useAvatar'
-import { useCherryCloudSubscribeReminder } from '@renderer/hooks/useCherryCloudPlans'
 
-import { useNotificationCenter } from '../NotificationCenter'
+import { NotificationCenterButton, useNotificationCenter } from '../NotificationCenter'
 import { getSidebarLayout, normalizeSidebarWidth, type SidebarUser } from '../Sidebar'
-import { UserAccountPanel } from '../UserAccountPanel'
 import { HelpMenu } from './HelpMenu'
 
 const FeedbackDialog = lazy(() => import('../feedback/FeedbackDialog'))
@@ -41,14 +39,8 @@ export function useAccountTrigger(mode: 'sidebar' | 'tabs') {
   const [userName] = usePreference('app.user.name')
   const avatar = useAvatar()
   const hasUnread = useNotificationCenter()?.hasUnread
-  const showSubscribeDot = useCherryCloudSubscribeReminder()
   const descriptionId = useId()
-  const description = [
-    hasUnread && t('notification.center.unread'),
-    showSubscribeDot && t('settings.subscription.go_to_subscribe')
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const description = hasUnread ? t('notification.center.unread') : ''
   const user: SidebarUser = {
     name: userName || t('chat.user', { defaultValue: t('export.user', { defaultValue: 'User' }) }),
     avatar,
@@ -179,20 +171,20 @@ export function UserAccountMenu({
                 .catch((error) => logger.error('Failed to run account menu action', error as Error))
             }}
             onClick={(event) => event.stopPropagation()}>
-            <UserAccountPanel
-              onRequestClose={closeMenu}
-              onNotificationsOpen={() => {
+            <NotificationCenterButton
+              onRequestClose={() => {
                 openingNotificationsRef.current = true
-              }}>
-              <NavigationModeMenu runAfterClose={runAfterClose} />
-              <HelpMenu
-                onFeedbackClick={() => {
-                  setFeedbackDialogMounted(true)
-                  setFeedbackOpen(true)
-                }}
-                runAfterClose={runAfterClose}
-              />
-            </UserAccountPanel>
+                closeMenu()
+              }}
+            />
+            <NavigationModeMenu runAfterClose={runAfterClose} />
+            <HelpMenu
+              onFeedbackClick={() => {
+                setFeedbackDialogMounted(true)
+                setFeedbackOpen(true)
+              }}
+              runAfterClose={runAfterClose}
+            />
           </DropdownMenuContent>
         )}
       </DropdownMenu>

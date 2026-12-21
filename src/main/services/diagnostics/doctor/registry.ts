@@ -19,7 +19,7 @@ import {
   tlsHandshake
 } from './checks/network'
 import { accessibilityPermission, screenCapturePermission } from './checks/permission'
-import { cherryAccount, providerApiKey, providerModel } from './checks/provider'
+import { providerApiKey, providerModel } from './checks/provider'
 import { claudeLogin, managedTools } from './checks/runtime'
 import { diagnosticDataSize, diskSpace, userDataLocation } from './checks/storage'
 import type { DoctorCheckRegistry } from './types'
@@ -43,7 +43,6 @@ export const doctorCheckRegistry: DoctorCheckRegistry = {
   'config-hardware-acceleration': hardwareAcceleration,
   'provider-model': providerModel,
   'provider-api-key-present': providerApiKey,
-  'provider-cherry-account': cherryAccount,
   'network-online': online,
   'network-dns-resolution': dnsResolution,
   'network-tls-handshake': tlsHandshake,

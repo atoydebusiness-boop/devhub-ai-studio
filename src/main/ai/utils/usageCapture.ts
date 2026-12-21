@@ -1,17 +1,11 @@
-import { application } from '@application'
 import type {
   AiUsageCaptureContext,
   AiUsageCredentialReceipt,
   MessageRef,
   SourceSnapshot
 } from '@data/services/AiUsageRecordService'
-import {
-  CHERRY_CLOUD_PROVIDER_ID,
-  isManagedCherryAiProviderId,
-  isManagedCherryCloudModel
-} from '@shared/data/presets/cherryai'
 import { type AiUsagePricingSnapshot, AiUsagePricingSnapshotSchema } from '@shared/data/types/aiUsageRecord'
-import { createUniqueModelId, type Currency, type RuntimeModelPricing } from '@shared/data/types/model'
+import type { Currency, RuntimeModelPricing } from '@shared/data/types/model'
 import type { ProviderBilling } from '@shared/data/types/providerBilling'
 import { resolveProviderBilling } from '@shared/utils/providerBilling'
 import { createAiUsagePricingSnapshot as buildPricingSnapshot, hasFreeVariantModelId } from '@shared/utils/usagePricing'
@@ -45,32 +39,6 @@ export function resolveUsageFreeQuota(input: {
   modelId: string
   hasCustomPricing?: boolean
 }): boolean | undefined {
-  if (isManagedCherryAiProviderId(input.providerId)) {
-    return true
-  }
-
-  if (isManagedCherryCloudModel(input.providerId)) {
-    try {
-      const modelsFact = application.get('CherryCloudService').getAccountReceipt().models
-      if (modelsFact && modelsFact.freshness !== 'unknown') {
-        const uniqueModelId = createUniqueModelId(CHERRY_CLOUD_PROVIDER_ID, input.modelId)
-        if (modelsFact.value.freeModelIds.includes(uniqueModelId)) {
-          return true
-        }
-        if (
-          modelsFact.value.entitledModelIds.includes(uniqueModelId) ||
-          modelsFact.value.catalogModelIds?.includes(uniqueModelId)
-        ) {
-          return hasFreeVariantModelId(input.modelId) ? false : undefined
-        }
-      }
-    } catch {
-      // CherryCloudService may be unavailable in isolated unit tests; fall back to variant check.
-    }
-
-    return !input.hasCustomPricing && hasFreeVariantModelId(input.modelId) ? true : undefined
-  }
-
   if (hasFreeVariantModelId(input.modelId)) {
     return input.hasCustomPricing ? false : true
   }

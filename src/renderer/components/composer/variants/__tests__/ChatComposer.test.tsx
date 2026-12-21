@@ -22,7 +22,6 @@ import { cacheService } from '@data/CacheService'
 import { MessageEditingProvider, useMessageEditing } from '@renderer/components/chat/editing/MessageEditingContext'
 import type * as ModelSpeedControlModule from '@renderer/components/ModelSpeedControl'
 import { QuickPanelProvider } from '@renderer/components/QuickPanel'
-import type { CherryCloudQuotaExhaustion } from '@renderer/hooks/useCherryCloudQuotaExhaustion'
 import type * as UseProviderModule from '@renderer/hooks/useProvider'
 import en from '@renderer/i18n/locales/en-us.json'
 import { toast } from '@renderer/services/toast'
@@ -31,7 +30,7 @@ import type { ContextUsageDisplayFormat, WebSearchProvider } from '@shared/data/
 import { getDefaultValue } from '@shared/data/preference/preferenceUtils'
 import { PRESETS_WEB_SEARCH_PROVIDERS } from '@shared/data/presets/webSearchProviders'
 import type { KnowledgeBase } from '@shared/data/types/knowledge'
-import { createUniqueModelId, type Model, MODEL_CAPABILITY, ENDPOINT_TYPE, SERVER_TOOL } from '@shared/data/types/model'
+import { type Model, MODEL_CAPABILITY, ENDPOINT_TYPE, SERVER_TOOL } from '@shared/data/types/model'
 import type { Provider } from '@shared/data/types/provider'
 import type * as SharedModelUtils from '@shared/utils/model'
 
@@ -53,7 +52,6 @@ const mocks = vi.hoisted(() => ({
   contextWindow: 100,
   webSearchProviders: [] as WebSearchProvider[],
   webSearchProvidersLoading: false,
-  quotaExhaustion: null as CherryCloudQuotaExhaustion | null,
   exhaustedTargets: new Set<string>(),
   availabilityRevision: 1,
   createTopic: vi.fn(),
@@ -452,74 +450,6 @@ vi.mock('../SelectedModelsTrigger', () => ({
   )
 }))
 
-vi.mock('@renderer/components/cherryCloud/CherryCloudModelSelector', async () => {
-  const selector = await import('@renderer/components/ModelSelector')
-  return {
-    CherryCloudModelSelector: selector.ModelSelector
-  }
-})
-
-vi.mock('@renderer/components/ModelSelector', () => ({
-  getProviderDisplayName: (provider: Provider) => provider.name,
-  ModelSelector: (props: any) => {
-    const {
-      onSelect,
-      trigger,
-      multiple,
-      open,
-      onOpenChange,
-      value,
-      defaultMultiSelectMode,
-      multiSelectMode,
-      onMultiSelectModeChange
-    } = props
-    mocks.modelSelectorProps.push(props)
-
-    return (
-      <div
-        data-testid="model-selector"
-        data-multiple={String(multiple)}
-        data-open={String(Boolean(open))}
-        data-default-multi-select={String(Boolean(defaultMultiSelectMode))}
-        data-multi-select-mode={String(Boolean(multiSelectMode))}
-        data-value-count={Array.isArray(value) ? String(value.length) : ''}>
-        {trigger}
-        {onOpenChange ? (
-          <>
-            <button type="button" onClick={() => onOpenChange(true)}>
-              open model selector popup
-            </button>
-            <button type="button" onClick={() => onOpenChange(false)}>
-              close model selector popup
-            </button>
-          </>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => {
-            const selectedModel = mocks.selectedModel ?? modelB
-            onSelect(multiple ? [selectedModel] : selectedModel)
-          }}>
-          select model 2
-        </button>
-        {multiple ? (
-          <>
-            <button type="button" onClick={() => onMultiSelectModeChange?.(!multiSelectMode)}>
-              toggle model multi select
-            </button>
-            <button type="button" onClick={() => onSelect([model, modelB])}>
-              select models 1 and 2
-            </button>
-            <button type="button" onClick={() => onSelect([])}>
-              clear model selection
-            </button>
-          </>
-        ) : null}
-      </div>
-    )
-  }
-}))
-
 vi.mock('@renderer/components/resourceCatalog/selectors', () => ({
   AssistantSelector: ({ autoSelectOnCreate, onChange, trigger, value }: any) => (
     <div
@@ -670,31 +600,6 @@ vi.mock('@renderer/hooks/useProvider', async (importOriginal) => {
   }
 })
 
-vi.mock('@renderer/hooks/useCherryCloudModelAvailability', () => ({
-  useCherryCloudModelAvailability: () => ({
-    availabilityFreshness: 'fresh',
-    scopeId: 'account-scope',
-    revision: mocks.availabilityRevision,
-    isModelUnavailable: (model: Pick<Model, 'id' | 'providerId'>) => mocks.exhaustedTargets.has(model.id)
-  })
-}))
-
-vi.mock('../../ProviderQuotaNotice', () => ({
-  ProviderQuotaNotice: () => <div data-testid="provider-quota-notice" />
-}))
-
-vi.mock('@renderer/hooks/useCherryCloudPlans', () => ({
-  useCherryCloudPlans: () => ({ plansQuery: { data: undefined } })
-}))
-
-vi.mock('@renderer/hooks/useCherryCloudQuotaExhaustion', () => ({
-  useCherryCloudQuotaExhaustion: () => mocks.quotaExhaustion
-}))
-
-vi.mock('@renderer/hooks/cherryCloud/useHasCurrentPaidPlan', () => ({
-  useHasCurrentPaidPlan: (enabled: boolean) => enabled
-}))
-
 vi.mock('@renderer/hooks/command', () => ({
   useCommandRuntime: () => ({ execute: vi.fn() }),
   useCommandHandler: (command: string, handler: () => void, options?: { enabled?: boolean }) => {
@@ -824,6 +729,67 @@ const StartEditingButton = ({ message, parts }: { message: any; parts: any }) =>
 
 const originalFetch = globalThis.fetch
 
+vi.mock('@renderer/components/ModelSelector', () => ({
+  getProviderDisplayName: (provider: Provider) => provider.name,
+  ModelSelector: (props: any) => {
+    const {
+      onSelect,
+      trigger,
+      multiple,
+      open,
+      onOpenChange,
+      value,
+      defaultMultiSelectMode,
+      multiSelectMode,
+      onMultiSelectModeChange
+    } = props
+    mocks.modelSelectorProps.push(props)
+
+    return (
+      <div
+        data-testid="model-selector"
+        data-multiple={String(multiple)}
+        data-open={String(Boolean(open))}
+        data-default-multi-select={String(Boolean(defaultMultiSelectMode))}
+        data-multi-select-mode={String(Boolean(multiSelectMode))}
+        data-value-count={Array.isArray(value) ? String(value.length) : ''}>
+        {trigger}
+        {onOpenChange ? (
+          <>
+            <button type="button" onClick={() => onOpenChange(true)}>
+              open model selector popup
+            </button>
+            <button type="button" onClick={() => onOpenChange(false)}>
+              close model selector popup
+            </button>
+          </>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => {
+            const selectedModel = mocks.selectedModel ?? modelB
+            onSelect(multiple ? [selectedModel] : selectedModel)
+          }}>
+          select model 2
+        </button>
+        {multiple ? (
+          <>
+            <button type="button" onClick={() => onMultiSelectModeChange?.(!multiSelectMode)}>
+              toggle model multi select
+            </button>
+            <button type="button" onClick={() => onSelect([model, modelB])}>
+              select models 1 and 2
+            </button>
+            <button type="button" onClick={() => onSelect([])}>
+              clear model selection
+            </button>
+          </>
+        ) : null}
+      </div>
+    )
+  }
+}))
+
 describe('ChatComposer', () => {
   beforeEach(() => {
     mocks.webSearchProvidersLoading = false
@@ -832,7 +798,6 @@ describe('ChatComposer', () => {
     mocks.historicalModel = undefined
     mocks.contextUsageFormat = getDefaultValue('chat.input.context_usage_format')
     mocks.contextWindow = 100
-    mocks.quotaExhaustion = null
     mocks.exhaustedTargets.clear()
     mocks.availabilityRevision = 1
     globalThis.fetch = vi.fn(async () => ({
@@ -1029,95 +994,6 @@ describe('ChatComposer', () => {
     })
     expect(onSend).toHaveBeenCalledWith('Off still sends', expect.anything())
     MockUsePreferenceUtils.setPreferenceValue('feature.voice.recognition.model_id', '')
-  })
-
-  it('blocks sending and shows the quota notice while the current model is out of quota', () => {
-    mocks.quotaExhaustion = { reason: 'quota_exhausted', isFreeModel: true, isSubscribed: false }
-
-    render(<ChatComposer topic={topic} onSend={vi.fn()} />)
-
-    expect(mocks.surfaceProps?.sendDisabled).toBe(true)
-    // The notice explains the block; a send-blocked toast would repeat it.
-    expect(mocks.surfaceProps?.sendBlockedReason).toBeUndefined()
-    render(<>{mocks.surfaceProps?.queueContent}</>)
-    expect(screen.getByRole('button', { name: 'settings.subscription.go_to_subscribe' })).toBeInTheDocument()
-  })
-
-  it('switches the conversation to the subscription model picked from the provider-failure notice', async () => {
-    const cloudModel = { ...modelB, id: 'cherryai-subscription::cloud' as const, providerId: 'cherryai-subscription' }
-    mocks.selectedModel = cloudModel
-
-    render(<ChatComposer topic={topic} onSend={vi.fn()} suggestSubscriptionModel />)
-    render(<>{mocks.surfaceProps?.queueContent}</>)
-    const notice = screen.getByRole('status')
-    fireEvent.click(within(notice).getByRole('button', { name: 'chat.input.subscription_notice.switch' }))
-    fireEvent.click(await within(notice).findByText('select model 2'))
-
-    expect(mocks.setModel).toHaveBeenCalledWith(cloudModel, {})
-  })
-
-  it('switches the assistant model from the provider-failure notice while multi-select is on', async () => {
-    const cloudModel = { ...modelB, id: 'cherryai-subscription::cloud' as const, providerId: 'cherryai-subscription' }
-    mocks.selectedModel = cloudModel
-
-    render(<ChatComposer topic={topic} onSend={vi.fn()} useMentionedModelSelector suggestSubscriptionModel />)
-    fireEvent.click(screen.getByText('toggle model multi select'))
-    render(<>{mocks.surfaceProps?.queueContent}</>)
-    const notice = screen.getByRole('status')
-    fireEvent.click(within(notice).getByRole('button', { name: 'chat.input.subscription_notice.switch' }))
-    fireEvent.click(await within(notice).findByText('select model 2'))
-
-    expect(mocks.setModel).toHaveBeenCalledWith(cloudModel, {})
-  })
-
-  it('withholds the provider-failure notice while an edit locks the model selection', async () => {
-    const message = {
-      id: 'message-1',
-      role: 'user',
-      topicId: topic.id,
-      createdAt: '2026-01-01T00:00:00.000Z',
-      status: 'success'
-    } as const
-
-    render(
-      <MessageEditingProvider>
-        <StartEditingWithLockedModelsOnMount
-          message={message as any}
-          parts={[{ type: 'text', text: 'old prompt' }] as any[]}
-          lockedMentionedModels={[model, modelB]}
-        />
-        <ChatComposer topic={topic} onSend={vi.fn()} useMentionedModelSelector suggestSubscriptionModel />
-      </MessageEditingProvider>
-    )
-    await waitFor(() => expect(mocks.surfaceProps?.editingState?.messageId).toBe('message-1'))
-    render(<>{mocks.surfaceProps?.queueContent}</>)
-
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
-  })
-
-  it('suggests a subscription after a provider ran out of quota, until the user sends or moves to Cherry Cloud', () => {
-    const queueHasNotice = () => {
-      const { unmount } = render(<>{mocks.surfaceProps?.queueContent}</>)
-      const shown = screen.queryByTestId('provider-quota-notice') !== null
-      unmount()
-      return shown
-    }
-
-    const { rerender } = render(<ChatComposer topic={topic} onSend={vi.fn()} providerQuotaExhausted />)
-    expect(queueHasNotice()).toBe(true)
-
-    mocks.topicPending = true
-    rerender(<ChatComposer topic={topic} onSend={vi.fn()} providerQuotaExhausted />)
-    expect(queueHasNotice()).toBe(false)
-
-    mocks.topicPending = false
-    mocks.model = {
-      ...model,
-      id: createUniqueModelId('cherryai-subscription', 'qwen'),
-      providerId: 'cherryai-subscription'
-    }
-    rerender(<ChatComposer topic={topic} onSend={vi.fn()} providerQuotaExhausted />)
-    expect(queueHasNotice()).toBe(false)
   })
 
   it('appends a screenshot and its message to the draft without sending', async () => {
@@ -3025,41 +2901,6 @@ describe('ChatComposer', () => {
     expect(forkAndResend).toHaveBeenCalled()
     // Edits do not represent new "things the user said" — they should not enter history.
     expect(MockUseCacheUtils.getPersistCacheValue('ui.composer.input_history')).toEqual([])
-  })
-
-  it('keeps save-only edits available out of quota while holding the resend', async () => {
-    mocks.quotaExhaustion = { reason: 'quota_exhausted', isFreeModel: true, isSubscribed: false }
-    const editMessage = vi.fn().mockResolvedValue(undefined)
-    const resend = vi.fn()
-    mocks.chatWrite = { pause: vi.fn(), editMessage, resend, forkAndResend: vi.fn() }
-    const message = {
-      id: 'msg-quota-edit',
-      role: 'user',
-      topicId: topic.id,
-      createdAt: '2026-01-01T00:00:00.000Z',
-      status: 'success'
-    }
-
-    render(
-      <MessageEditingProvider>
-        <StartEditingOnMount message={message as any} parts={[{ type: 'text', text: 'original' }]} />
-        <ChatComposer topic={topic} onSend={vi.fn()} />
-      </MessageEditingProvider>
-    )
-    await waitFor(() => expect(mocks.surfaceProps?.editingState?.messageId).toBe('msg-quota-edit'))
-
-    await act(async () => {
-      await mocks.surfaceProps?.onSendDraft({ text: 'edited and resent', tokens: [] })
-    })
-    expect(editMessage).not.toHaveBeenCalled()
-    expect(resend).not.toHaveBeenCalled()
-
-    expect(mocks.surfaceProps?.sendDisabled).toBe(false)
-    await act(async () => {
-      await mocks.surfaceProps?.editingState?.onSave?.({ text: 'edited only', tokens: [] })
-    })
-    expect(editMessage).toHaveBeenCalledTimes(1)
-    expect(resend).not.toHaveBeenCalled()
   })
 
   it('saves an answer-only edit when the existing reasoning part is empty', async () => {

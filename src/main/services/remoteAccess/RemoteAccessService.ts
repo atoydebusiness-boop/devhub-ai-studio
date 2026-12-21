@@ -27,7 +27,6 @@ import { loggerService } from '@logger'
 import { BaseService, DependsOn, type Disposable, Injectable, Phase, ServicePhase } from '@main/core/lifecycle'
 import type { RemoteRelayState } from '@shared/data/cache/cacheSchemas'
 import type { InputFor } from '@shared/ipc/types'
-import { isOfficialRelayOrigin } from '@shared/utils/officialRelay'
 
 import { RemoteAgentHub } from './agentJournal'
 import {
@@ -38,7 +37,6 @@ import {
 } from './deviceIdentity'
 import { clearLocalAgentModelCache } from './localAgentModels'
 import { answerP2p } from './p2pConnection'
-import { type OfficialRelayRoute, type RelayAdmissionFailure } from './relayAdmission'
 import { maintainRelayConnection } from './relayConnection'
 import { deriveRelayHostKey } from './relayHostKey'
 import { RemoteAdvertisement } from './RemoteAdvertisement'
@@ -150,8 +148,6 @@ export class RemoteAccessService extends BaseService {
   private relayController?: AbortController
   private relayEndpoint: RelayEndpoint | null = null
   private relayReady = false
-  private officialRelayRoute: OfficialRelayRoute | null = null
-  private officialRelayUnavailable: RelayAdmissionFailure = 'sign_in_required'
   private readonly advertisement = new RemoteAdvertisement((status) => {
     application.get('CacheService').setShared('feature.remote_access.discovery_status', status)
   })
@@ -252,13 +248,6 @@ export class RemoteAccessService extends BaseService {
     return this.relayReady ? this.relayEndpoint : null
   }
 
-  setOfficialRelayRoute(route: OfficialRelayRoute | null, unavailable: RelayAdmissionFailure = 'sign_in_required') {
-    this.officialRelayRoute = route
-    this.officialRelayUnavailable = unavailable
-    const config = this.readRelayConfig()
-    if (config.enabled && config.official) this.refreshRelay(false)
-  }
-
   private readRelayConfig() {
     const preferences = application.get('PreferenceService')
     const rawOrigin = preferences.get('feature.remote_access.relay_origin')
@@ -266,8 +255,15 @@ export class RemoteAccessService extends BaseService {
     const custom = mode === 'custom' || (mode === 'auto' && !!rawOrigin)
     const parsed = relayOriginSchema.safeParse(rawOrigin)
     const enteredOrigin = custom && parsed.success ? parsed.data : null
-    const official = !custom || isOfficialRelayOrigin(enteredOrigin ?? '')
-    return { enabled: preferences.get('feature.remote_access.relay_enabled'), custom, enteredOrigin, official }
+    // The upstream official relay is not part of this fork; only a relay the
+    // user configures themselves may be used.
+    const legacyOfficialOrigin =
+      enteredOrigin === 'https://cherry-studio-relay.cherryai.com' ||
+      enteredOrigin === 'https://cherry-studio-relay.cherryai.com.cn'
+    return {
+      enabled: preferences.get('feature.remote_access.relay_enabled'),
+      enteredOrigin: legacyOfficialOrigin ? null : enteredOrigin
+    }
   }
 
   private refreshRelay(configurationChanged = true): void {
@@ -286,28 +282,22 @@ export class RemoteAccessService extends BaseService {
       this.relayReady = state.status === 'connected'
       application.get('CacheService').setShared('feature.remote_access.relay_status', state)
     }
-    const { enabled, custom, enteredOrigin, official } = this.readRelayConfig()
+    const { enabled, enteredOrigin } = this.readRelayConfig()
     if (!enabled) {
       publish({ status: 'disabled' })
       return
     }
-    const route = official ? this.officialRelayRoute : null
-    if (official && !route) {
-      publish({ status: this.officialRelayUnavailable })
-      return
-    }
-    const origin = official && !custom ? route?.origin : enteredOrigin
-    if (!origin || (route && origin !== route.origin)) {
+    if (!enteredOrigin) {
       publish({ status: 'unavailable' })
       return
     }
+    const origin = enteredOrigin
     publish({ status: 'connecting' })
     void this.getIdentity()
       .then(async (identity) => {
         if (controller.signal.aborted) return
         await maintainRelayConnection({
           origin,
-          official: route,
           hostKey: deriveRelayHostKey(identity, origin),
           signal: controller.signal,
           log: transportLog.forComponent('relay'),

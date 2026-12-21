@@ -18,13 +18,13 @@ import {
 } from '@cherrystudio/ui'
 import { cn } from '@cherrystudio/ui/lib/utils'
 import { useMultiplePreferences, usePreference } from '@data/hooks/usePreference'
-import { CherryCloudModelSelector as ModelSelector } from '@renderer/components/cherryCloud/CherryCloudModelSelector'
-import { useCherryCloudModelSelectorData } from '@renderer/components/cherryCloud/useCherryCloudModelSelectorData'
 import CopyButton from '@renderer/components/CopyButton'
+import { ModelSelector } from '@renderer/components/ModelSelector'
 import {
   countStaleSelectedModelIds,
   hasStaleSelectedModelIds,
-  type ModelSelectorFilter
+  type ModelSelectorFilter,
+  useModelSelectorData
 } from '@renderer/components/ModelSelector'
 import { AgentLanguageField } from '@renderer/components/resourceCatalog/dialogs/components/AgentLanguageField'
 import {
@@ -52,8 +52,7 @@ import { popup } from '@renderer/services/popup'
 import { toast } from '@renderer/services/toast'
 import { formatErrorMessage } from '@renderer/utils/error'
 import { isValidProxyUrl } from '@renderer/utils/url'
-import { isManagedCherryCloudModel } from '@shared/data/presets/cherryai'
-import { isUniqueModelId, parseUniqueModelId, type UniqueModelId } from '@shared/data/types/model'
+import type { UniqueModelId } from '@shared/data/types/model'
 import type { OutputFor } from '@shared/ipc/types'
 import { defaultLanguage } from '@shared/utils/languages'
 import { isNonChatModel } from '@shared/utils/model'
@@ -148,33 +147,19 @@ const GeneralSettings: FC = () => {
   const chatModelFilter = useCallback<ModelSelectorFilter>((model) => !isNonChatModel(model), [])
   const configuredRetryFallbackModelIds = useMemo(() => retryFallbackModelIds ?? [], [retryFallbackModelIds])
   const {
-    resolvedSelectedModelIds: resolvedRetryFallbackModelIds,
+    resolvedSelectedModelIds: classifiedRetryFallbackModelIds,
     isLoading: isFallbackSelectorDataLoading,
     modelsError: fallbackModelsCatalogError,
-    providersError: fallbackProvidersCatalogError,
-    cloudAvailabilityReady: fallbackCloudAvailabilityReady,
-    cloudAvailabilityError: fallbackCloudAvailabilityError
-  } = useCherryCloudModelSelectorData({
+    providersError: fallbackProvidersCatalogError
+  } = useModelSelectorData({
     filter: chatModelFilter,
     selectedModelIds: configuredRetryFallbackModelIds,
     searchText: '',
     showTagFilter: false,
     showPinnedModels: false
   })
-  // Catalog failures make all selections unknown. Cloud sync only affects managed
-  // Cloud IDs, so it must not hide known stale non-Cloud selections.
   const canEvaluateFallbackStale =
     !isFallbackSelectorDataLoading && fallbackModelsCatalogError == null && fallbackProvidersCatalogError == null
-  const isFallbackCloudAvailabilityKnown = fallbackCloudAvailabilityReady && fallbackCloudAvailabilityError == null
-  const classifiedRetryFallbackModelIds = useMemo(() => {
-    if (isFallbackCloudAvailabilityKnown) return resolvedRetryFallbackModelIds
-    const unknownCloudIds = configuredRetryFallbackModelIds.filter(
-      (id) => isUniqueModelId(id) && isManagedCherryCloudModel(parseUniqueModelId(id).providerId)
-    )
-    // Presentation-only: keep unknown Cloud selections neutral. Do not change
-    // selector resolution, persisted IDs, or runtime fallback behavior.
-    return [...new Set([...resolvedRetryFallbackModelIds, ...unknownCloudIds])]
-  }, [configuredRetryFallbackModelIds, isFallbackCloudAvailabilityKnown, resolvedRetryFallbackModelIds])
   const hasInvalidRetryFallbackModels =
     canEvaluateFallbackStale &&
     hasStaleSelectedModelIds(configuredRetryFallbackModelIds, classifiedRetryFallbackModelIds)

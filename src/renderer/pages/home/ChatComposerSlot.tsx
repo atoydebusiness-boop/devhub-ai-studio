@@ -22,7 +22,6 @@ interface ChatComposerSlotBaseProps {
   contextUsage: ChatContextUsageSource | null
   lastUsedModelId?: UniqueModelId | null
   lastUsedModelPending?: boolean
-  providerQuotaExhausted: boolean
   onSend: (
     text: string,
     options?: {
@@ -38,7 +37,6 @@ interface ChatComposerSlotBaseProps {
   assistantContext?: ChatComposerResolvedContext
   providers?: Provider[]
   onConversationControlsChange?: ChatConversationControlsChangeHandler
-  suggestSubscriptionModel?: boolean
 }
 
 type ChatComposerSlotProps =
@@ -51,7 +49,6 @@ function ChatComposerSlot({
   contextUsage,
   lastUsedModelId,
   lastUsedModelPending,
-  providerQuotaExhausted,
   onSend,
   chatTarget,
   onNewTopic,
@@ -60,8 +57,7 @@ function ChatComposerSlot({
   composerContext,
   assistantContext,
   providers,
-  onConversationControlsChange,
-  suggestSubscriptionModel
+  onConversationControlsChange
 }: ChatComposerSlotProps) {
   const compactWhenSingleLine = useRightPanelPresentationMaximized()
   const fallback =
@@ -73,7 +69,6 @@ function ChatComposerSlot({
         contextUsage={contextUsage}
         lastUsedModelId={lastUsedModelId}
         lastUsedModelPending={lastUsedModelPending}
-        providerQuotaExhausted={providerQuotaExhausted}
         assistantId={topic.assistantId}
         onSend={onSend}
         chatTarget={chatTarget}
@@ -84,7 +79,6 @@ function ChatComposerSlot({
         externalContextControls
         compactWhenSingleLine={compactWhenSingleLine}
         onConversationControlsChange={onConversationControlsChange}
-        suggestSubscriptionModel={suggestSubscriptionModel}
       />
     ) : (
       <ChatPlacementComposer
@@ -94,7 +88,6 @@ function ChatComposerSlot({
         contextUsage={contextUsage}
         lastUsedModelId={lastUsedModelId}
         lastUsedModelPending={lastUsedModelPending}
-        providerQuotaExhausted={providerQuotaExhausted}
         assistantId={topic.assistantId}
         onSend={onSend}
         chatTarget={chatTarget}
@@ -106,7 +99,6 @@ function ChatComposerSlot({
         externalContextControls
         compactWhenSingleLine={compactWhenSingleLine}
         onConversationControlsChange={onConversationControlsChange}
-        suggestSubscriptionModel={suggestSubscriptionModel}
       />
     )
 

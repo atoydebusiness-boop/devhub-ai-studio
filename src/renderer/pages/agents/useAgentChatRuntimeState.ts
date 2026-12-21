@@ -48,7 +48,6 @@ import {
   type MessagePartRows,
   messagePartEntries
 } from '@renderer/utils/message/messagePartRows'
-import { endsWithProviderQuotaError } from '@renderer/utils/message/providerQuotaError'
 import { AGENT_RUNTIME_CAPABILITIES } from '@shared/ai/agentRuntimeCapabilities'
 import type { AgentSessionEditDraft, AgentSessionEditTarget } from '@shared/ai/agentSessionEdit'
 import {
@@ -234,7 +233,6 @@ export interface AgentChatRuntimeState {
   cancelEditing: () => void
   resendEditedMessage: AgentChatRuntimeState['sendMessage']
   /** The latest reply failed because a provider other than Cherry Cloud ran out of quota. */
-  providerQuotaExhausted: boolean
 }
 
 interface UseAgentChatRuntimeStateParams {
@@ -635,8 +633,6 @@ export function useAgentChatRuntimeState({
     [toolApprovalComposerOverrides]
   )
 
-  const providerQuotaExhausted = useMemo(() => endsWithProviderQuotaError(displayMessages), [displayMessages])
-
   const errorToasts = useConversationErrorToasts(streamTopicId, {
     trimContext: canCompact
       ? async () => {
@@ -671,7 +667,6 @@ export function useAgentChatRuntimeState({
     editBusy,
     startEditing,
     cancelEditing,
-    resendEditedMessage,
-    providerQuotaExhausted
+    resendEditedMessage
   }
 }

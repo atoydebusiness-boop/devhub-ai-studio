@@ -13,11 +13,11 @@ import {
   localAgentModelConfig
 } from '@shared/ai/localAgent'
 import { getLocalAgentLaunchBinding } from '@shared/ai/localAgentModel'
+import { isManagedCherryProviderId } from '@shared/data/presets/cherryai'
 import { type Model, parseUniqueModelId } from '@shared/data/types/model'
 import type { Provider } from '@shared/data/types/provider'
 import { CodeCli, DEEPSEEK_HARNESS_GATEWAY_ROUTE } from '@shared/types/codeCli'
 import { formatGatewayModelId } from '@shared/utils/apiGateway'
-import type { createCherryCloudModelAccess } from '@shared/utils/cherryCloudModelAvailability'
 import { isGatewayRoutableModel } from '@shared/utils/model'
 import { isAgentOnlyProvider } from '@shared/utils/provider'
 
@@ -62,15 +62,14 @@ export function supportsLocalAgentGatewayModels(
 export function isLocalAgentGatewayModelEligible(
   binding: Pick<LocalAgentRuntime, 'presetId'>,
   model: Model,
-  provider: Provider | undefined,
-  cloud: Pick<ReturnType<typeof createCherryCloudModelAccess>, 'isSelectable'>
+  provider: Provider | undefined
 ): boolean {
   if (
     !provider?.isEnabled ||
     isAgentOnlyProvider(provider) ||
     !model.isEnabled ||
     !isGatewayRoutableModel(model) ||
-    !cloud.isSelectable(model, true)
+    isManagedCherryProviderId(model.providerId)
   ) {
     return false
   }

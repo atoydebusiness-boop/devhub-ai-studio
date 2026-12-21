@@ -33,6 +33,7 @@ import { getLocalAgentPreset, type LocalAgentModelSelection, type LocalAgentRunt
 import { ErrorCode, isDataApiError } from '@shared/data/api/errors'
 import type { AgentSessionMessageEntity } from '@shared/data/api/schemas/agentSessionMessages'
 import type { AgentSessionEntity } from '@shared/data/api/schemas/agentSessions'
+import { isManagedCherryProviderId } from '@shared/data/presets/cherryai'
 import type { AgentType } from '@shared/data/types/agent'
 import { FileEntryIdSchema } from '@shared/data/types/file'
 import type { CherryMessagePart } from '@shared/data/types/message'
@@ -40,7 +41,6 @@ import { type UniqueModelId, UniqueModelIdSchema, parseUniqueModelId } from '@sh
 import { type CherryFileMeta, readCherryCallMeta, readCherryMeta } from '@shared/data/types/uiParts'
 import { CLI_API_GATEWAY_PROVIDER_ID, CodeCli } from '@shared/types/codeCli'
 import type { SerializedError } from '@shared/types/error'
-import { createCherryCloudModelAccess } from '@shared/utils/cherryCloudModelAvailability'
 
 import { DEFAULT_PAGE, pageOf, queryPage } from './agentPagination'
 import { toMessageUsage } from './agentUsage'
@@ -907,18 +907,18 @@ type SelectableModelEntry = {
 
 function enabledProviderContext() {
   const providers = new Map(providerService.list({ enabled: true }).map((provider) => [provider.id, provider]))
-  const cloud = createCherryCloudModelAccess(application.get('CherryCloudService').getAccountReceipt().models)
-  return { providers, cloud }
+  return { providers }
 }
 
 function selectableModels(
   agentType: AgentType,
   selected?: { providerId: string; modelId: string }
 ): SelectableModelEntry[] {
-  const { providers, cloud } = enabledProviderContext()
+  const { providers } = enabledProviderContext()
   return modelService.list({ enabled: true, providerId: selected?.providerId }).flatMap((model) => {
     const provider = providers.get(model.providerId)
-    if (!provider || !isAgentModelSelectable(agentType, model, provider) || !cloud.isSelectable(model, true)) return []
+    if (!provider || !isAgentModelSelectable(agentType, model, provider) || isManagedCherryProviderId(model.providerId))
+      return []
     const identity = parseUniqueModelId(model.id)
     if (selected && identity.modelId !== selected.modelId) return []
     return [{ id: model.id, identity, name: model.name, providerName: provider.name }]
@@ -929,10 +929,10 @@ function selectableLocalGatewayModels(
   binding: Pick<LocalAgentRuntime, 'presetId'>,
   selected?: { providerId: string; modelId: string }
 ): SelectableModelEntry[] {
-  const { providers, cloud } = enabledProviderContext()
+  const { providers } = enabledProviderContext()
   return modelService.list({ enabled: true, providerId: selected?.providerId }).flatMap((model) => {
     const provider = providers.get(model.providerId)
-    if (!provider || !isLocalAgentGatewayModelEligible(binding, model, provider, cloud)) return []
+    if (!provider || !isLocalAgentGatewayModelEligible(binding, model, provider)) return []
     const identity = parseUniqueModelId(model.id)
     if (selected && identity.modelId !== selected.modelId) return []
     return [{ id: model.id, identity, name: model.name, providerName: provider.name }]

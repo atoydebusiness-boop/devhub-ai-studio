@@ -10,7 +10,6 @@ import { loggerService } from '@logger'
 import { useTimer } from '@renderer/hooks/useTimer'
 import { getHttpMessageLabelKey, getProviderLabelKey } from '@renderer/i18n/label'
 import type { SerializedError } from '@renderer/types/error'
-import { getCherryCloudErrorPresentation } from '@renderer/utils/cherryCloudErrorPresentation'
 import { formatErrorMessageWithPrefix, providerErrorText } from '@renderer/utils/error'
 import {
   classifyError,
@@ -228,16 +227,12 @@ const MessageErrorInfo: React.FC<{
     return parseInsufficientCreditMaxTokens([errorMessage ?? '', responseBodyText, dataText].filter(Boolean).join('\n'))
   }, [classification.category, error, errorMessage])
   const localModelFailure = useMemo(() => getLocalModelResolutionFailure(error), [error])
-  const cloudPresentation = getCherryCloudErrorPresentation(error, providerId, classification.category)
-  const cherryCloudQuotaRejection = cloudPresentation.quota
-  const cherryCloudQuotaText = cherryCloudQuotaRejection ? cloudPresentation.text : ''
   // An app-owned i18nKey is the throwing code's own display text — prefer it over a
   // pattern-matched category heading even on a message that carries a model providerId
   // (e.g. local durable storage failures during a Work turn). Keys that carry an explicit
   // error.providerId or interpolate <provider> still go through the classification / <Trans>
   // branch so plain `t()` never renders raw tags and the provider link remains available.
   const localizedErrorMessage = useMemo(() => {
-    if (cherryCloudQuotaRejection) return t('models.detail.quota_insufficient_for_request')
     if (useAppOwnedHeading) return t(appOwnedErrorKey)
     if (localModelFailure) {
       const { providerId: failedProviderId, modelId } = localModelFailure
@@ -263,7 +258,6 @@ const MessageErrorInfo: React.FC<{
     }
     return t(classification.i18nKey, providerId ? { provider: t(getProviderLabelKey(providerId)) } : undefined)
   }, [
-    cherryCloudQuotaRejection,
     useAppOwnedHeading,
     appOwnedErrorKey,
     classification.i18nKey,
@@ -338,8 +332,7 @@ const MessageErrorInfo: React.FC<{
 
   const canOpenDetail = !!openErrorDetail
   const canRemoveErrorPart = !!removeMessageErrorPart
-  const canNavigate =
-    !useAppOwnedHeading && !!classification.navTarget && !!navigateErrorTarget && !cherryCloudQuotaRejection
+  const canNavigate = !useAppOwnedHeading && !!classification.navTarget && !!navigateErrorTarget
 
   return (
     <div
@@ -375,14 +368,14 @@ const MessageErrorInfo: React.FC<{
         <div
           className="ml-5.75 line-clamp-3 text-xs leading-normal [overflow-wrap:anywhere] [&_a]:text-link"
           style={{ color: ERROR_DESCRIPTION_COLOR }}>
-          {cherryCloudQuotaText || (
+          {
             <ErrorMessage
               error={error}
               providerId={providerId}
               category={classification.category}
               headingUsesAppOwnedKey={useAppOwnedHeading}
             />
-          )}
+          }
         </div>
       )}
 

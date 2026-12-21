@@ -80,8 +80,7 @@ describe('isFreeUsageRecord', () => {
             isFreeQuota: true,
             capturedAt: '2026-11-01T00:00:00.000Z'
           }
-        }),
-        { isCherryCloudModelFree: () => false }
+        })
       )
     ).toBe(true)
 
@@ -96,8 +95,7 @@ describe('isFreeUsageRecord', () => {
             isFreeQuota: false,
             capturedAt: '2026-11-01T00:00:00.000Z'
           }
-        }),
-        { isCherryCloudModelFree: () => true }
+        })
       )
     ).toBe(false)
   })
@@ -113,34 +111,13 @@ describe('isFreeUsageRecord', () => {
     ).toBe(true)
   })
 
-  it('uses live Cherry Cloud availability for historical Cloud rows without an explicit snapshot flag', () => {
+  it('treats historical managed Cherry Cloud records as free without a snapshot flag', () => {
     expect(
       isFreeUsageRecord(
         makeEntry({
           providerId: CHERRY_CLOUD_PROVIDER_ID,
           modelId: 'amd/kimi-k2.5'
-        }),
-        { isCherryCloudModelFree: (id) => (id === `${CHERRY_CLOUD_PROVIDER_ID}::amd/kimi-k2.5` ? true : undefined) }
-      )
-    ).toBe(true)
-
-    expect(
-      isFreeUsageRecord(
-        makeEntry({
-          providerId: CHERRY_CLOUD_PROVIDER_ID,
-          modelId: 'deepseek-free'
-        }),
-        { isCherryCloudModelFree: () => false }
-      )
-    ).toBe(false)
-
-    expect(
-      isFreeUsageRecord(
-        makeEntry({
-          providerId: CHERRY_CLOUD_PROVIDER_ID,
-          modelId: 'deepseek-v4.1-flash-1017-free'
-        }),
-        { isCherryCloudModelFree: () => undefined }
+        })
       )
     ).toBe(true)
   })

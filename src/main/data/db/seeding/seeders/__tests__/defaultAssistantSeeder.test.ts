@@ -9,7 +9,6 @@ import { preferenceTable } from '@data/db/schemas/preference'
 import { topicTable } from '@data/db/schemas/topic'
 import { userModelTable } from '@data/db/schemas/userModel'
 import { userProviderTable } from '@data/db/schemas/userProvider'
-import { CherryAiDefaultModelSeeder } from '@data/db/seeding/seeders/cherryaiDefaultModelSeeder'
 import { DefaultAssistantSeeder } from '@data/db/seeding/seeders/defaultAssistantSeeder'
 import { generateOrderKeyBetween } from '@data/services/utils/orderKey'
 import { DEFAULT_ASSISTANT_SETTINGS } from '@shared/data/types/assistant'
@@ -17,11 +16,6 @@ import { DEFAULT_ASSISTANT_SETTINGS } from '@shared/data/types/assistant'
 describe('DefaultAssistantSeeder', () => {
   const dbh = setupTestDatabase()
   const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
-
-  async function runCherryAiModelDependencySeed() {
-    // Provides the CherryAI model row the default assistant's modelId FK requires
-    new CherryAiDefaultModelSeeder().run(dbh.db)
-  }
 
   beforeEach(() => {
     vi.mocked(app.getLocale).mockReturnValue('en-US')
@@ -71,7 +65,6 @@ describe('DefaultAssistantSeeder', () => {
       throw new Error('app.getLocale cannot be called before ready')
     })
     vi.mocked(app.getPreferredSystemLanguages).mockReturnValue(['zh-CN'])
-    await runCherryAiModelDependencySeed()
 
     expect(() => new DefaultAssistantSeeder().run(dbh.db)).not.toThrow()
   })
@@ -81,7 +74,6 @@ describe('DefaultAssistantSeeder', () => {
     vi.mocked(app.getPreferredSystemLanguages).mockImplementation(() => {
       throw new Error('preferred languages unavailable')
     })
-    await runCherryAiModelDependencySeed()
 
     expect(() => new DefaultAssistantSeeder().run(dbh.db)).not.toThrow()
   })

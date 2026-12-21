@@ -4,7 +4,6 @@ import { app, net } from 'electron'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { appStateTable } from '@data/db/schemas/appState'
-import { cherryAccountCredentialStore } from '@main/services/cherryCloud/CherryAccountCredentialStore'
 
 import { DesktopRegionService, inferDesktopEdition } from '../DesktopRegionService'
 
@@ -14,7 +13,6 @@ describe('DesktopRegionService', () => {
   const db = setupTestDatabase()
 
   beforeEach(() => {
-    vi.spyOn(cherryAccountCredentialStore, 'get').mockReturnValue(null)
     const localeOptions = new Intl.DateTimeFormat().resolvedOptions()
     vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({
       ...localeOptions,
@@ -47,56 +45,5 @@ describe('DesktopRegionService', () => {
     expect(service.getEdition()).toBe('global')
     expect(fetch).not.toHaveBeenCalled()
     expect(db.db.select().from(appStateTable).where(inArray(appStateTable.key, oldRegionKeys)).all()).toEqual([oldRow])
-  })
-
-  it.each([
-    ['valid', 60_000, '', 'cn'],
-    ['expired', -60_000, '', 'global'],
-    ['rejected by a Cloud origin override', 60_000, 'https://cloud.example.test', 'global']
-  ])(
-    'resolves the startup region with a CN session that is %s',
-    async (_status, remainingMs, configuredOrigin, edition) => {
-      vi.stubEnv('MAIN_VITE_CHERRY_CLOUD_API_ORIGIN', configuredOrigin)
-      vi.mocked(cherryAccountCredentialStore.get).mockReturnValue({
-        version: 1,
-        devicePublicKey: 'public-key',
-        devicePrivateKey: 'private-key',
-        session: {
-          apiOrigin: 'https://cloud.cherryai.com.cn',
-          accountId: 'account',
-          sessionId: 'session',
-          refreshToken: 'token',
-          sessionExpiresAt: Date.now() + remainingMs,
-          deviceId: 'device',
-          displayName: null
-        }
-      })
-      const fetch = vi.spyOn(net, 'fetch')
-      const service = new DesktopRegionService()
-
-      expect(service.getEdition()).toBe(edition)
-      expect(fetch).not.toHaveBeenCalled()
-    }
-  )
-
-  it.each([true, false])('hands off one startup read with credentials present: %s', async (hasCredentials) => {
-    const initial = hasCredentials
-      ? { version: 1 as const, devicePublicKey: 'public-key', devicePrivateKey: 'private-key', session: null }
-      : null
-    const updated = {
-      version: 1 as const,
-      devicePublicKey: 'new-public-key',
-      devicePrivateKey: 'new-private-key',
-      session: null
-    }
-    const get = vi.mocked(cherryAccountCredentialStore.get)
-    get.mockReturnValueOnce(initial).mockReturnValue(updated)
-    const service = new DesktopRegionService()
-
-    expect(service.takeStartupCredentials()).toBe(initial)
-    expect(get).toHaveBeenCalledTimes(1)
-
-    expect(service.takeStartupCredentials()).toBe(updated)
-    expect(get).toHaveBeenCalledTimes(2)
   })
 })
