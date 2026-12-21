@@ -28,7 +28,6 @@ import { resolveUserDataLocation } from '@main/core/preboot/userDataLocation'
 import { MINI_APP_SCHEME_DECLARATION } from '@main/features/miniApp/runtime/protocol'
 import { watchDatabaseUpgradeWindow } from '@main/services/databaseUpgradeWindow'
 import { runDataReset } from '@main/services/dataReset'
-import { initSentry } from '@main/services/errorReporting'
 import { CHERRY_MEDIA_SCHEME_DECLARATION } from '@main/services/mediaProtocol'
 import { configureRemoteDebugging } from '@main/services/remoteDebugging'
 import { runUserDataRelocation } from '@main/services/userDataRelocation'
@@ -46,7 +45,6 @@ initCrashTelemetry()
 // Freeze the path registry — bootstrap() asserts this completed.
 application.initPathRegistry()
 const isolatedRestoreSession = prepareBackupRestoreSession()
-initSentry()
 // Privileged schemes must be declared before the app is ready, and only ONCE per
 // process — startApp() itself awaits app.whenReady(), so this cannot move in there.
 protocol.registerSchemesAsPrivileged([

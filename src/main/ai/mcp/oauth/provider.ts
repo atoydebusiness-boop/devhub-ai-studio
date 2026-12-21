@@ -22,11 +22,13 @@ const logger = loggerService.withContext('Mcp:OAuthClientProvider')
 
 const DEFAULT_CALLBACK_PORT = 12346
 const DEFAULT_CALLBACK_PATH = '/oauth/callback'
-const DEFAULT_CLIENT_NAME = 'Cherry Studio'
-const DEFAULT_CLIENT_URI = 'https://cherryai.com'
+const DEFAULT_CLIENT_NAME = 'DevHub AI Studio'
+const DEFAULT_CLIENT_URI = 'https://devhubbrasil.com'
 export const DEFAULT_MCP_OAUTH_REDIRECT_URL = `http://127.0.0.1:${DEFAULT_CALLBACK_PORT}${DEFAULT_CALLBACK_PATH}`
-export const DEFAULT_MCP_OAUTH_CLIENT_METADATA_URL = 'https://cherryai.com/oauth/client-metadata.json'
-export const MCP_OAUTH_CLIENT_METADATA_URL_ENV = 'CHERRY_MCP_OAUTH_CLIENT_METADATA_URL'
+// No hosted client-metadata document yet: dynamic client registration is used
+// unless DEVHUB_MCP_OAUTH_CLIENT_METADATA_URL points at one we publish.
+export const DEFAULT_MCP_OAUTH_CLIENT_METADATA_URL: string | undefined = undefined
+export const MCP_OAUTH_CLIENT_METADATA_URL_ENV = 'DEVHUB_MCP_OAUTH_CLIENT_METADATA_URL'
 
 const DISABLED_ENV_VALUES = new Set(['off', 'none', 'false'])
 
@@ -45,7 +47,7 @@ function resolveClientMetadataUrl(configuredUrl: string | null | undefined, redi
       validateClientMetadataUrl(trimmedEnv)
       return trimmedEnv
     } catch (error) {
-      logger.warn('Ignoring invalid CHERRY_MCP_OAUTH_CLIENT_METADATA_URL; falling back to default', {
+      logger.warn('Ignoring invalid DEVHUB_MCP_OAUTH_CLIENT_METADATA_URL; falling back to default', {
         value: trimmedEnv,
         error: error instanceof Error ? error.message : String(error)
       })

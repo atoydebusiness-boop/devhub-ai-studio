@@ -6,7 +6,7 @@ import { mockMainLoggerService } from '@test-mocks/MainLoggerService'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { S3Config } from '@shared/types/backup'
-import { getSentryLogContext } from '@shared/utils/sentry'
+import { getErrorLogContext } from '@shared/utils/errorReporting'
 
 import S3Storage from '../S3Storage'
 
@@ -36,7 +36,7 @@ describe('S3Storage', () => {
       reportingHandled: true
     })
     const entry = mockMainLoggerService.error.mock.calls.at(-1)![1]
-    expect(getSentryLogContext(entry)).toBeUndefined()
+    expect(getErrorLogContext(entry)).toBeUndefined()
     expect(entry.failure.reason).toBe('storage_remote_unavailable')
   })
 

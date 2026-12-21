@@ -5,7 +5,7 @@ import { logAiFailure } from '@main/ai/errorReporting'
 import { serializeError } from '@main/ai/utils/serializeError'
 import { IpcError } from '@shared/ipc/errors/IpcError'
 import { shouldReportFailure } from '@shared/utils/errorReporting'
-import { getSentryLogContext } from '@shared/utils/sentry'
+import { getErrorLogContext } from '@shared/utils/errorReporting'
 
 import { ClaudeCodeResultError } from '../claudeCode/ClaudeRuntimeState'
 import { classifyClaudeFailure } from '../claudeCode/failureFacts'
@@ -55,14 +55,14 @@ describe('runtime reporting decisions', () => {
     const facts = classifyClaudeFailure(error)
     logAiFailure(mockMainLoggerService, 'Claude failed', error, 'agent.claude.prompt', facts)
     const first = mockMainLoggerService.error.mock.calls[0][1]
-    expect(getSentryLogContext({ ...first, level: 'error' })).toBeDefined()
+    expect(getErrorLogContext({ ...first, level: 'error' })).toBeDefined()
     expect(JSON.stringify(first)).not.toContain('private conversation content')
     logAiFailure(mockMainLoggerService, 'Claude failed again', error, 'agent.claude.prompt', facts)
-    expect(getSentryLogContext({ ...mockMainLoggerService.error.mock.calls[1][1], level: 'error' })).toBeUndefined()
+    expect(getErrorLogContext({ ...mockMainLoggerService.error.mock.calls[1][1], level: 'error' })).toBeUndefined()
     expect(serializeError(error).reportingHandled).toBe(true)
     const received = IpcError.fromJSON({ code: 'INTERNAL', message: 'Failure', reportingHandled: true })
     expect(
-      getSentryLogContext({ level: 'error', stack: received.stack, reportingHandled: received.reportingHandled })
+      getErrorLogContext({ level: 'error', stack: received.stack, reportingHandled: received.reportingHandled })
     ).toBeUndefined()
   })
 })

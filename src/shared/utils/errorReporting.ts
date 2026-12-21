@@ -40,3 +40,29 @@ export function markReportingHandled(error: unknown): void {
     Object.defineProperty(error, 'reportingHandled', { value: true, configurable: true, writable: true })
   }
 }
+
+/** Classify a log entry for local error reporting (no telemetry leaves the app). */
+export function getErrorLogContext(info: Record<string, unknown>) {
+  const data = Array.isArray(info.data) ? info.data : []
+  const failure = parseFailureFacts(info.failure ?? data.find((item) => item?.failure)?.failure)
+  if (!failure) return
+  if (isCancellation(info) || hasReportingOwner(info) || !shouldReportFailure(failure)) return
+
+  const tags: Record<string, string> = {}
+  for (const [key, value] of Object.entries(failure)) tags[`failure.${key}`] = value
+  for (const key of ['module', 'window', 'code'] as const) {
+    if (typeof info[key] === 'string') tags[key] = info[key]
+  }
+  if (info.process === 'main' || info.process === 'renderer') tags['event.process'] = info.process
+  const operation =
+    info.operation ??
+    (Array.isArray(info.data)
+      ? info.data.find((item) => item && typeof item.operation === 'string')?.operation
+      : undefined)
+  if (typeof operation === 'string' && /^[a-z][a-z0-9_.-]{0,79}$/i.test(operation)) tags.operation = operation
+  const componentStack = Array.isArray(info.data)
+    ? info.data.find((item) => item && typeof item.componentStack === 'string')?.componentStack
+    : undefined
+
+  return { tags, extra: componentStack ? { componentStack } : undefined }
+}

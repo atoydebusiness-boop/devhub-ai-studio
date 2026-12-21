@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, QrCode, RefreshCw, Trash2, Unlink } from 'lucide-react'
+import { ArrowLeft, ArrowRight, QrCode, RefreshCw, Trash2, Unlink } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import type { FC } from 'react'
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -13,12 +13,6 @@ import {
   Checkbox,
   ConfirmDialog,
   ControlRow,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
   Field,
   FieldLabel,
   SegmentedControl,
@@ -59,7 +53,6 @@ import { isOfficialRelayOrigin } from '@shared/utils/officialRelay'
 
 import { DeviceDownloadStep } from './DeviceDownloadStep'
 import { DeviceOnboardingStepper } from './DeviceOnboardingStepper'
-import { MobileAppDownload } from './MobileAppDownload'
 import { MobileAppShowcase } from './MobileAppShowcase'
 import { RemoteConnectionSettings } from './RemoteConnectionSettings'
 import { RemoteEndpointSettings } from './RemoteEndpointSettings'
@@ -568,28 +561,6 @@ export const DeviceConnectionsPanel: FC<{ resetScrollOnPairing?: boolean }> = ({
       : activePath === 'lan'
         ? 'deviceConnections.lan.title'
         : 'deviceConnections.setup.self_hosted'
-  const downloadLink = (
-    <Button
-      size="sm"
-      variant="ghost"
-      className="min-h-8 gap-1 font-normal text-muted-foreground hover:text-foreground"
-      onClick={isOnboardingComplete ? undefined : () => setStep('download')}>
-      {t('deviceConnections.downloadMobile')}
-      <ArrowUpRight className="size-3.5 rtl:-rotate-90" />
-    </Button>
-  )
-  const downloadDialog = (
-    <Dialog>
-      <DialogTrigger asChild>{downloadLink}</DialogTrigger>
-      <DialogContent size="sm" closeLabel={t('common.close')} className="gap-6">
-        <DialogHeader className="pe-6 text-start">
-          <DialogTitle>{t('deviceConnections.downloadMobile')}</DialogTitle>
-          <DialogDescription className="sr-only">{t('deviceConnections.downloadMobileHint')}</DialogDescription>
-        </DialogHeader>
-        <MobileAppDownload />
-      </DialogContent>
-    </Dialog>
-  )
   const pairingContent =
     claims.length > 0 ? (
       claims.map((claim) => {
@@ -792,7 +763,6 @@ export const DeviceConnectionsPanel: FC<{ resetScrollOnPairing?: boolean }> = ({
         description={isOnboardingComplete ? undefined : t('deviceConnections.description')}
         help={isOnboardingComplete ? t('deviceConnections.description') : undefined}
         actionLayout={isOnboardingComplete ? 'toolbar' : undefined}
-        action={isOnboardingComplete ? downloadDialog : undefined}
       />
 
       {identityFailure && (
@@ -992,7 +962,6 @@ export const DeviceConnectionsPanel: FC<{ resetScrollOnPairing?: boolean }> = ({
                     </>
                   )}
                   <SettingDivider className={cn(settingsFlatDividerClassName, 'my-0')} />
-                  <div className="-ms-2.5 flex justify-start">{downloadLink}</div>
                 </section>
                 {(devicesError || isLoadingDevices) && (
                   <SettingGroup variant="plain" className={settingsFlatGroupClassName}>

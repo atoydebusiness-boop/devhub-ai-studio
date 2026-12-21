@@ -42,7 +42,6 @@ export const appRequestSchemas = {
     output: z.void()
   }),
   'app.edition.get': defineRoute({ input: z.void(), output: z.enum(APP_EDITIONS) }),
-  'app.mobile.get_android_download_url': defineRoute({ input: z.void(), output: z.url() }),
   'app.get_info': defineRoute({
     input: z.void(),
     output: z.object({

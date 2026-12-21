@@ -443,8 +443,6 @@ export class AppUpdaterService extends BaseService {
    * broadcast (see `registerAutoUpdaterListeners`), not the return value.
    */
   private async performUpdateCheck() {
-    void application.get('AnalyticsService').trackAppUpdate()
-
     if (!DEVHUB_UPDATE_FEED_ENABLED || this.isPortable()) {
       return {
         currentVersion: app.getVersion(),

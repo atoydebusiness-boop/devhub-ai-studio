@@ -47,7 +47,6 @@ import { KnowledgeService, KnowledgeVectorStoreService } from '@main/features/kn
 import { MiniAppRuntimeService } from '@main/features/miniApp/runtime/MiniAppRuntimeService'
 import { PluginManagerService, SkillSubscriptionService } from '@main/features/plugins'
 import { IpcApiService } from '@main/ipc/IpcApiService'
-import { AnalyticsService } from '@main/services/AnalyticsService'
 import { AppMenuService } from '@main/services/AppMenuService'
 import { AppService } from '@main/services/AppService'
 import { AppUpdaterService } from '@main/services/AppUpdaterService'
@@ -67,7 +66,6 @@ import { ConversationNavigationService } from '@main/services/ConversationNaviga
 import { ConversationNotificationService } from '@main/services/ConversationNotificationService'
 import { DeepSeekHarnessService } from '@main/services/deepSeekHarness'
 import { DoctorAgentService, DoctorService } from '@main/services/diagnostics'
-import { ErrorReportingService } from '@main/services/errorReporting'
 import {
   DirectoryTreeManager,
   FileManager,
@@ -85,7 +83,6 @@ import { MediaProtocolService } from '@main/services/mediaProtocol'
 import { NetworkService } from '@main/services/network'
 import { NotificationService } from '@main/services/NotificationService'
 import { OAuthRuntimeService } from '@main/services/oauth/runtime/OAuthRuntimeService'
-import { OfficialAnnouncementService } from '@main/services/OfficialAnnouncementService'
 import { OpenClawService } from '@main/services/OpenClawService'
 import { OvmsManager } from '@main/services/OvmsManager'
 import { PdfTranslationService } from '@main/services/PdfTranslationService'
@@ -153,9 +150,7 @@ export const services = {
   IpcApiService,
   SubWindowService,
   PreferenceService,
-  ErrorReportingService,
   TesseractRuntimeService,
-  AnalyticsService,
   AppMenuService,
   AppService,
   SkillSubscriptionService,
@@ -213,7 +208,6 @@ export const services = {
   NotificationService,
   ConversationNotificationService,
   UsageBudgetNotificationService,
-  OfficialAnnouncementService,
   QuickAssistantService,
   McpRuntimeService,
   McpTaskService,

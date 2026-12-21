@@ -68,7 +68,7 @@ import { serializeError } from '@main/ai/utils/serializeError'
 import { BaseService } from '@main/core/lifecycle/BaseService'
 import { isMac } from '@main/core/platform'
 import { aiHandlers } from '@main/ipc/handlers/ai'
-import { getSentryLogContext } from '@shared/utils/sentry'
+import { getErrorLogContext } from '@shared/utils/errorReporting'
 
 import { ClaudeFeed } from '../../../../../../packages/agent-runtime-claude-code/src/observation'
 import { ClaudeOwner } from '../../../../../../packages/agent-runtime-claude-code/src/owner'
@@ -2560,7 +2560,7 @@ it.each([
       .map((call) => call[1])
       .filter((entry) => entry?.operation === 'agent.claude.prompt' && !entry.reportingHandled)
     expect(records).toHaveLength(1)
-    expect(getSentryLogContext({ ...records[0], level: 'error' }) !== undefined).toBe(eligible)
+    expect(getErrorLogContext({ ...records[0], level: 'error' }) !== undefined).toBe(eligible)
     wire.exit()
   }
 )

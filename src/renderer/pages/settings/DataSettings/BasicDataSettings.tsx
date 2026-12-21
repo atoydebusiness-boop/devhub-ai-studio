@@ -48,7 +48,6 @@ const BasicDataSettings: React.FC = () => {
   const [clearingCache, setClearingCache] = useState(false)
   const { theme } = useTheme()
   const [skipBackupFile, setSkipBackupFile] = usePreference('data.backup.general.skip_backup_file')
-  const [enableDataCollection, setEnableDataCollection] = usePreference('app.privacy.data_collection.enabled')
   const [logRetentionDays, setLogRetentionDays] = usePreference('app.logs.retention_days')
   const refreshCacheSize = useCallback(async () => {
     try {
@@ -375,23 +374,6 @@ const BasicDataSettings: React.FC = () => {
               value: days,
               label: t('settings.data.log_retention.days', { days })
             }))}
-          />
-        </SettingRow>
-        <SettingDivider className={settingsFlatDividerClassName} />
-      </SettingGroup>
-      <SettingGroup theme={theme} variant="plain" className={settingsFlatGroupClassName}>
-        <SettingTitle role="heading" aria-level={2}>
-          {t('settings.privacy.title')}
-        </SettingTitle>
-        <SettingDivider className={settingsFlatDividerClassName} />
-        <SettingRow id="setting-data-data-privacy-mode" className="scroll-mt-6">
-          <SettingRowTitle>{t('settings.privacy.enable_privacy_mode')}</SettingRowTitle>
-          <Switch
-            className="ml-auto"
-            checked={enableDataCollection}
-            onCheckedChange={(v) => {
-              void setEnableDataCollection(v)
-            }}
           />
         </SettingRow>
         <SettingDivider className={settingsFlatDividerClassName} />

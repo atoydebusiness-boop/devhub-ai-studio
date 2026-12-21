@@ -7,7 +7,7 @@ import type * as AiCore from '@cherrystudio/ai-core'
 import { PersistenceListener } from '@main/ai/streamManager/listeners/PersistenceListener'
 import { pipeStreamLoop } from '@main/ai/streamManager/pipeStreamLoop'
 import { serializeError } from '@main/ai/utils/serializeError'
-import { getSentryLogContext } from '@shared/utils/sentry'
+import { getErrorLogContext } from '@shared/utils/errorReporting'
 
 import { markTrustedLocalToolTerminalFailure } from '../localToolTerminalOutcome'
 import { createToolCallLimitStopCondition, trackSteerYieldStopCondition } from '../toolLoopTermination'
@@ -113,7 +113,7 @@ describe('Agent', () => {
             : agent.stream([], new AbortController().signal).getReader().read()
         await expect(result).rejects.toBe(error)
         const entries = mockMainLoggerService.error.mock.calls.map(([, entry]) => entry)
-        const reports = entries.map((entry) => getSentryLogContext({ ...entry, level: 'error' })).filter(Boolean)
+        const reports = entries.map((entry) => getErrorLogContext({ ...entry, level: 'error' })).filter(Boolean)
         expect(reports).toHaveLength(reportable ? 1 : 0)
         expect(error).toHaveProperty('reportingHandled', true)
         expect(JSON.stringify(entries)).not.toContain('private prompt')

@@ -2,7 +2,6 @@ import { readdirSync, readFileSync } from 'fs'
 import { createRequire } from 'node:module'
 import { join, posix, resolve } from 'path'
 
-import { sentryVitePlugin } from '@sentry/vite-plugin'
 import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import react from '@vitejs/plugin-react'
@@ -42,45 +41,9 @@ const visualizerPlugin = (type: 'renderer' | 'main') => {
 const isDev = process.env.NODE_ENV === 'development'
 const isProd = process.env.NODE_ENV === 'production'
 
-const SENTRY_UPLOAD_ENV_KEYS = ['SENTRY_AUTH_TOKEN', 'SENTRY_ORG', 'SENTRY_PROJECT'] as const
-
-export function resolveSentryBuildSettings(env: NodeJS.ProcessEnv) {
-  const sourceMapUploadEnabled = env.NODE_ENV === 'production' && env.SENTRY_SOURCE_MAP_UPLOAD === 'true'
-  const missingUploadEnv = sourceMapUploadEnabled ? SENTRY_UPLOAD_ENV_KEYS.filter((key) => !env[key]?.trim()) : []
-
-  if (missingUploadEnv.length > 0) {
-    throw new Error(`Sentry production builds require: ${missingUploadEnv.join(', ')}`)
-  }
-
-  return { sourceMapUploadEnabled }
-}
-
 const rendererEdition = 'global'
-const { sourceMapUploadEnabled } = resolveSentryBuildSettings(process.env)
-const sentrySourceMap = sourceMapUploadEnabled ? ('hidden' as const) : isDev
-const STANDARD_OUTPUT_DIRS = new Set(['main', 'preload', 'renderer', 'utility-process'])
-
-export const sentrySourceMapPlugins = (outputDirectoryOrPath: string) => {
-  const dir = STANDARD_OUTPUT_DIRS.has(outputDirectoryOrPath) ? `./out/${outputDirectoryOrPath}` : outputDirectoryOrPath
-  const normalizedDir = dir.replace(/\\/g, '/').replace(/\/+$/, '')
-  return sourceMapUploadEnabled
-    ? sentryVitePlugin({
-        authToken: process.env.SENTRY_AUTH_TOKEN,
-        org: process.env.SENTRY_ORG,
-        project: process.env.SENTRY_PROJECT,
-        telemetry: false,
-        release: {
-          inject: false,
-          create: false,
-          finalize: false,
-          setCommits: false
-        },
-        sourcemaps: {
-          filesToDeleteAfterUpload: `${normalizedDir}/**/*.map`
-        }
-      })
-    : []
-}
+const devSourceMap = isDev
+export const sourceMapPlugins = () => []
 
 // `dependencies` stay external and ship whole; everything else is bundled. Only R1–R4 packages
 // belong there: see "Main-Process Dependencies" in CLAUDE.md.
@@ -350,7 +313,7 @@ const allConfigs: UserConfig = {
       commandParserAssetsPlugin(),
       remoteAgentAvatarsPlugin(),
       ...visualizerPlugin('main'),
-      ...sentrySourceMapPlugins(mainOutDir ?? 'main')
+      ...sourceMapPlugins()
     ],
     resolve: {
       alias: [
@@ -386,14 +349,14 @@ const allConfigs: UserConfig = {
         }
       },
       minify: isProd ? 'oxc' : false,
-      sourcemap: sentrySourceMap
+      sourcemap: devSourceMap
     },
     optimizeDeps: {
       noDiscovery: isDev
     }
   },
   preload: {
-    plugins: [...sentrySourceMapPlugins(preloadOutDir ?? 'preload')],
+    plugins: [...sourceMapPlugins()],
     resolve: {
       alias: {
         '@shared': resolve('src/shared'),
@@ -406,7 +369,7 @@ const allConfigs: UserConfig = {
       externalizeDeps: false,
       isolatedEntries: true,
       minify: isProd ? 'oxc' : false,
-      sourcemap: sentrySourceMap,
+      sourcemap: devSourceMap,
       rolldownOptions: {
         experimental: {
           nativeMagicString: true
@@ -452,7 +415,7 @@ const allConfigs: UserConfig = {
       react(),
       ...(isDev ? [CodeInspectorPlugin({ bundler: 'vite' })] : []), // 只在开发环境下启用 CodeInspectorPlugin
       ...visualizerPlugin('renderer'),
-      ...sentrySourceMapPlugins(rendererOutDir ?? 'renderer')
+      ...sourceMapPlugins()
     ],
     resolve: {
       alias: {
@@ -527,7 +490,7 @@ const allConfigs: UserConfig = {
     build: {
       ...(rendererOutDir ? { outDir: rendererOutDir, emptyOutDir: true } : {}),
       minify: isProd ? 'oxc' : false,
-      sourcemap: sentrySourceMap,
+      sourcemap: devSourceMap,
       target: 'esnext', // for build
       rolldownOptions: {
         experimental: {

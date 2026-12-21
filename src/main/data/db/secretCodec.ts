@@ -106,11 +106,11 @@ export const encryptedJson = <T>(name: string | undefined, fallback: T) =>
     dataType: () => 'text',
     toDriver: (value) => encodeSecretJson(value),
     fromDriver: (value) => decodeSecretJson(value, fallback)
-  })(name)
+  })(name as string)
 /** Drizzle column for a secret plain string (e.g. plugin secrets). */
 export const encryptedText = (name?: string) =>
   customType<{ data: string; driverData: string }>({
     dataType: () => 'text',
     toDriver: (value) => encryptSecretString(value ?? ''),
     fromDriver: (value) => decryptSecretString(value ?? '') ?? ''
-  })(name)
+  })(name as string)
