@@ -35,7 +35,9 @@ function buildExternalApp({ platform = process.platform, arch = process.arch, pa
   const temporary = mkdtempSync(path.join(directory, '.external-app-'))
   const output = path.join(temporary, 'external-app.node')
   try {
-    if (platform === 'linux' && (packaging || arch !== process.arch)) {
+    // DevHub: DEVHUB_LOCAL_NATIVE_BUILD=1 compila no host (sem Docker) p/ build local;
+    // o padrão de release continua Docker p/ compatibilidade de glibc.
+    if (platform === 'linux' && (packaging || arch !== process.arch) && process.env.DEVHUB_LOCAL_NATIVE_BUILD !== '1') {
       cpSync(__dirname, path.join(temporary, 'source'), {
         recursive: true,
         filter: (file) => file !== path.join(__dirname, 'build')

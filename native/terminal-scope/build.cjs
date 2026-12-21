@@ -53,7 +53,7 @@ function buildTerminalScope({ platform = process.platform, arch = process.arch, 
         ],
         { stdio: 'inherit' }
       )
-    } else if (arch === process.arch && !packaging) {
+    } else if (arch === process.arch && (!packaging || process.env.DEVHUB_LOCAL_NATIVE_BUILD === '1')) {
       execFileSync(
         'cc',
         [

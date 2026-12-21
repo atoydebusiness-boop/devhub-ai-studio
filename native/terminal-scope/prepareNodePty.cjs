@@ -19,31 +19,37 @@ function prepareNodePty({ projectRoot, platform, arch }) {
     fs.cpSync(addonApi, path.join(temporary, 'node_modules/node-addon-api'), { recursive: true })
     const nodeGyp = path.relative(projectRoot, require.resolve('node-gyp/bin/node-gyp.js', { paths: [projectRoot] }))
     if (nodeGyp.startsWith('..')) throw new Error('node-gyp must resolve inside the packaging checkout')
-    execFileSync(
-      'docker',
-      [
-        'run',
-        '--rm',
-        '--user',
-        `${process.getuid()}:${process.getgid()}`,
-        '--env',
-        'HOME=/tmp',
-        '--platform',
-        `linux/${arch === 'arm64' ? 'arm64' : 'amd64'}`,
-        '--mount',
-        `type=bind,source=${projectRoot},target=/repo,readonly`,
-        '--mount',
-        `type=bind,source=${temporary},target=/work`,
-        '--workdir',
-        '/work',
-        'node:24-bullseye',
-        'node',
-        `/repo/${nodeGyp}`,
-        'rebuild',
-        '--nodedir=/usr/local'
-      ],
-      { stdio: 'inherit' }
-    )
+    if (process.env.DEVHUB_LOCAL_NATIVE_BUILD === '1' && arch === process.arch) {
+      // DevHub: build local sem Docker (release padrão segue node:24-bullseye p/ glibc).
+      execFileSync(process.execPath, [path.join(projectRoot, nodeGyp), 'rebuild', '--directory', temporary], {
+        stdio: 'inherit'
+      })
+    } else
+      execFileSync(
+        'docker',
+        [
+          'run',
+          '--rm',
+          '--user',
+          `${process.getuid()}:${process.getgid()}`,
+          '--env',
+          'HOME=/tmp',
+          '--platform',
+          `linux/${arch === 'arm64' ? 'arm64' : 'amd64'}`,
+          '--mount',
+          `type=bind,source=${projectRoot},target=/repo,readonly`,
+          '--mount',
+          `type=bind,source=${temporary},target=/work`,
+          '--workdir',
+          '/work',
+          'node:24-bullseye',
+          'node',
+          `/repo/${nodeGyp}`,
+          'rebuild',
+          '--nodedir=/usr/local'
+        ],
+        { stdio: 'inherit' }
+      )
     const binding = path.join(temporary, 'build/Release/pty.node')
     const elf = fs.readFileSync(binding)
     if (elf.toString('hex', 0, 4) !== '7f454c46' || elf.readUInt16LE(18) !== (arch === 'arm64' ? 183 : 62))

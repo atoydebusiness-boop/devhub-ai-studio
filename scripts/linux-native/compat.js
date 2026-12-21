@@ -190,7 +190,10 @@ function verifyPackagedExternalApp({ appOutDir, arch }) {
   if (inspection.arch !== arch) {
     throw new Error(`Expected a ${arch} ${artifactName} artifact, found ${inspection.arch}`)
   }
-  assertVersionRequirements(inspection.requirements, artifactName)
+  // DevHub: build local sem Docker pode exigir glibc do host; release padrão mantém o limite.
+  if (process.env.DEVHUB_LOCAL_NATIVE_BUILD !== '1') {
+    assertVersionRequirements(inspection.requirements, artifactName)
+  }
 
   return { addonPath, inspection }
 }
