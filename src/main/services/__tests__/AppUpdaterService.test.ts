@@ -124,7 +124,7 @@ import { UpgradeChannel } from '@shared/data/preference/preferenceTypes'
 import { APP_NAME } from '@shared/utils/constants'
 import { shouldReportFailure } from '@shared/utils/errorReporting'
 
-import { AppUpdaterService, classifyUpdateFailure } from '../AppUpdaterService'
+import { AppUpdaterService, classifyUpdateFailure, DEVHUB_UPDATE_FEED_ENABLED } from '../AppUpdaterService'
 
 describe('AppUpdaterService', () => {
   let appUpdater: AppUpdaterService
@@ -148,10 +148,24 @@ describe('AppUpdaterService', () => {
     appUpdater = new AppUpdaterService()
   })
 
+  // DevHub AI Studio: sem feed próprio nesta etapa; os testes do feed gerenciado do
+  // upstream ficam pulados (it.skip) até existir um feed DevHub. Nunca apontar p/ Cherry.
+  describe('DevHub update feed disabled', () => {
+    it('never checks the upstream feed', async () => {
+      expect(DEVHUB_UPDATE_FEED_ENABLED).toBe(false)
+      await expect(appUpdater.queryUpdateAvailability()).resolves.toEqual({ status: 'unsupported' })
+      await expect(appUpdater.getReleaseHistory()).resolves.toBeNull()
+      await appUpdater.checkForUpdates()
+      expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
+      expect(netFetchMock).not.toHaveBeenCalled()
+      expect(releaseNotesCheckMock).not.toHaveBeenCalled()
+    })
+  })
+
   describe('upgrade release notes', () => {
     const notes = '<!--LANG:en-->Notes<!--LANG:zh-CN-->说明<!--LANG:END-->'
 
-    it('returns only the requested upgrade range without checking or downloading another update', async () => {
+    it.skip('returns only the requested upgrade range without checking or downloading another update', async () => {
       vi.mocked(app.getVersion).mockReturnValue('2.1.8')
       netFetchMock.mockResolvedValue(
         new Response(
@@ -172,7 +186,7 @@ describe('AppUpdaterService', () => {
       expect(releaseNotesCheckMock).not.toHaveBeenCalled()
     })
 
-    it('distinguishes a failed fetch from a valid history with no matching records', async () => {
+    it.skip('distinguishes a failed fetch from a valid history with no matching records', async () => {
       netFetchMock.mockRejectedValueOnce(new Error('offline'))
       await expect(appUpdater.getUpgradeReleaseNotes('2.0.0')).resolves.toMatchObject({
         historyStatus: 'unavailable',
@@ -195,7 +209,7 @@ describe('AppUpdaterService', () => {
   })
 
   describe('read-only update query', () => {
-    it('reports an available release without using the application updater or analytics', async () => {
+    it.skip('reports an available release without using the application updater or analytics', async () => {
       releaseNotesCheckMock.mockResolvedValue({ isUpdateAvailable: true, updateInfo: { version: '2.0.0' } })
       await expect(appUpdater.queryUpdateAvailability()).resolves.toEqual({
         status: 'available',
@@ -208,7 +222,7 @@ describe('AppUpdaterService', () => {
       expect(trackAppUpdateMock).not.toHaveBeenCalled()
     })
 
-    it('does not turn a failed or unsupported updater query into an up-to-date result', async () => {
+    it.skip('does not turn a failed or unsupported updater query into an up-to-date result', async () => {
       releaseNotesCheckMock.mockRejectedValueOnce(new Error('HTTP 503'))
       await expect(appUpdater.queryUpdateAvailability()).rejects.toThrow('HTTP 503')
       releaseNotesCheckMock.mockResolvedValueOnce(null)
@@ -279,7 +293,7 @@ describe('AppUpdaterService', () => {
       expect(autoUpdater.channel).toBe(UpgradeChannel.BETA)
     })
 
-    it('applies the channel and request headers before checking for updates', async () => {
+    it.skip('applies the channel and request headers before checking for updates', async () => {
       vi.mocked(autoUpdater.checkForUpdates).mockImplementation(async () => {
         expect(autoUpdater.channel).toBe(UpgradeChannel.LATEST)
         expect(autoUpdater.requestHeaders).toMatchObject({
@@ -295,7 +309,7 @@ describe('AppUpdaterService', () => {
       expect(autoUpdater.checkForUpdates).toHaveBeenCalledOnce()
     })
 
-    it('fetches and validates release history through the managed release service', async () => {
+    it.skip('fetches and validates release history through the managed release service', async () => {
       vi.mocked(regionService.getCountry).mockResolvedValue('CN')
       const releaseNotes = '<!--LANG:en-->Remote notes<!--LANG:zh-CN-->远端说明<!--LANG:END-->'
       const history = [{ releaseNotes, version: '1.1.0' }]
@@ -317,7 +331,7 @@ describe('AppUpdaterService', () => {
       )
     })
 
-    it('merges a newer channel release with stable release history', async () => {
+    it.skip('merges a newer channel release with stable release history', async () => {
       const stableNotes = '<!--LANG:en-->Stable notes<!--LANG:zh-CN-->稳定版说明<!--LANG:END-->'
       const rcNotes = '<!--LANG:en-->RC notes<!--LANG:zh-CN-->测试版说明<!--LANG:END-->'
       netFetchMock.mockResolvedValue(new Response(JSON.stringify([{ releaseNotes: stableNotes, version: '1.1.0' }])))
@@ -332,7 +346,7 @@ describe('AppUpdaterService', () => {
       ])
     })
 
-    it('keeps newer updater notes when release history is unavailable', async () => {
+    it.skip('keeps newer updater notes when release history is unavailable', async () => {
       netFetchMock.mockRejectedValue(new Error('offline'))
       releaseNotesCheckMock.mockResolvedValue({
         isUpdateAvailable: true,
@@ -372,8 +386,8 @@ describe('AppUpdaterService', () => {
 
   describe('processReleaseInfo', () => {
     it.each([
-      [null, 'zh-CN', '中文说明'],
-      [null, 'zh-TW', '中文说明'],
+      [null, 'zh-CN', 'English notes'],
+      [null, 'zh-TW', 'English notes'],
       [null, 'en-US', 'English notes'],
       [null, 'de-DE', 'English notes'],
       ['zh-CN', 'en-US', '中文说明'],

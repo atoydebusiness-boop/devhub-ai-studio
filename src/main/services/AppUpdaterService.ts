@@ -78,7 +78,9 @@ export function classifyUpdateFailure(error: unknown): FailureFacts {
 
 type ReleaseRegion = 'cn' | 'global'
 
-export const RELEASE_HISTORY_URL = 'https://releases.cherry-ai.com/release-history.json'
+// DevHub AI Studio: sem feed de atualização próprio nesta etapa — nunca usar o feed do upstream.
+export const DEVHUB_UPDATE_FEED_ENABLED = false
+export const RELEASE_HISTORY_URL = ''
 const RELEASE_HISTORY_TIMEOUT_MS = 10_000
 const RELEASE_HISTORY_MAX_BYTES = 1024 * 1024
 
@@ -182,7 +184,7 @@ export class AppUpdaterService extends BaseService {
 
     // Development builds skip automatic checks but still support manual checks.
     // Portable builds do not perform update checks.
-    if (!app.isPackaged || this.isPortable()) {
+    if (!DEVHUB_UPDATE_FEED_ENABLED || !app.isPackaged || this.isPortable()) {
       return
     }
     this.scheduleNextUpdateCheck(INITIAL_CHECK_DELAY_MS)
@@ -308,6 +310,7 @@ export class AppUpdaterService extends BaseService {
   }
 
   private async fetchReleaseHistory(): Promise<ReleaseNotesEntry[] | null> {
+    if (!DEVHUB_UPDATE_FEED_ENABLED) return null
     try {
       const { updateHeaders } = await this.getUpdateRequest()
       const response = await net.fetch(RELEASE_HISTORY_URL, {
@@ -342,7 +345,7 @@ export class AppUpdaterService extends BaseService {
     | { status: 'current'; currentVersion: string }
     | { status: 'available'; currentVersion: string; version: string }
   > {
-    if (this.isPortable()) return { status: 'unsupported' }
+    if (!DEVHUB_UPDATE_FEED_ENABLED || this.isPortable()) return { status: 'unsupported' }
     const { currentVersion, updateChannel, updateHeaders } = await this.getUpdateRequest()
     const updater = new ReleaseNotesUpdater()
     updater.logger = logger as Logger
@@ -360,6 +363,7 @@ export class AppUpdaterService extends BaseService {
   }
 
   public async getLatestReleaseNotes(): Promise<ReleaseNotesEntry | null> {
+    if (!DEVHUB_UPDATE_FEED_ENABLED) return null
     try {
       const { updateChannel, updateHeaders } = await this.getUpdateRequest()
       const updater = new ReleaseNotesUpdater()
@@ -441,7 +445,7 @@ export class AppUpdaterService extends BaseService {
   private async performUpdateCheck() {
     void application.get('AnalyticsService').trackAppUpdate()
 
-    if (this.isPortable()) {
+    if (!DEVHUB_UPDATE_FEED_ENABLED || this.isPortable()) {
       return {
         currentVersion: app.getVersion(),
         updateInfo: null

@@ -28,6 +28,8 @@ const logger = loggerService.withContext('ProviderRegistryUpdaterService')
 // bundled schema understands. Zod validation on download is the second line of
 // defence, fallback-to-bundled the third. The `x-files/*` branch matches
 // x-files/app-upgrade-config so the same GitCode repo mirror serves CN clients.
+// DevHub AI Studio: catálogo remoto do upstream desligado (o provedor DevHub é local).
+export const DEVHUB_REMOTE_REGISTRY_ENABLED = false
 const REMOTE_BRANCH = 'x-files/provider-registry'
 const REMOTE_SUBPATH = `v${REGISTRY_SCHEMA_VERSION}`
 export const REGISTRY_URL_GITHUB = `https://raw.githubusercontent.com/CherryHQ/cherry-studio/refs/heads/${REMOTE_BRANCH}/${REMOTE_SUBPATH}`
@@ -88,7 +90,7 @@ export class ProviderRegistryUpdaterService extends BaseService {
     // Dev/test never auto-download — an override under userData would silently
     // shadow the source catalog a developer just regenerated. `check()` is still
     // callable directly for manual/test runs.
-    if (!app.isPackaged) return
+    if (!DEVHUB_REMOTE_REGISTRY_ENABLED || !app.isPackaged) return
 
     this.registerInterval(() => this.check(), CHECK_INTERVAL_MS)
 
@@ -99,6 +101,7 @@ export class ProviderRegistryUpdaterService extends BaseService {
 
   /** Run one update cycle: fetch → compatibility+revision validate → apply → notify. Never throws. */
   public async check(): Promise<void> {
+    if (!DEVHUB_REMOTE_REGISTRY_ENABLED) return
     try {
       const result = await this.fetchAndValidate()
       if (!result) return

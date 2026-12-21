@@ -12,6 +12,9 @@ const CACHE_KEY = 'region.egressCountry'
 const CACHE_TTL = 10 * 60 * 1000
 const REQUEST_TIMEOUT = 5000
 const DEFAULT_COUNTRY = 'CN'
+// DevHub AI Studio: sem geolocalização por IP (privacidade); região fixa BR/global.
+export const DEVHUB_REGION_DETECTION_ENABLED = false
+export const DEVHUB_REGION_COUNTRY = 'BR'
 
 type CountrySource = { url: string; readCountry: (data: any) => string | undefined }
 
@@ -68,6 +71,7 @@ class RegionService {
 
   /** The cached country for the proxy in effect, or null; never detects. */
   getCachedCountry(): string | null {
+    if (!DEVHUB_REGION_DETECTION_ENABLED) return DEVHUB_REGION_COUNTRY
     const proxyKey = application.get('ProxyService').appliedProxyKey
     const cached = application.get('CacheService').get<CachedEgressRegion>(CACHE_KEY)
     return cached && cached.proxyKey === proxyKey ? cached.country : null
@@ -75,6 +79,7 @@ class RegionService {
 
   private async getDetectedCountry(signal?: AbortSignal): Promise<string> {
     signal?.throwIfAborted()
+    if (!DEVHUB_REGION_DETECTION_ENABLED) return DEVHUB_REGION_COUNTRY
     const cached = this.getCachedCountry()
     if (cached) return cached
 

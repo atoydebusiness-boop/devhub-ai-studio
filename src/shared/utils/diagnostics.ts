@@ -1,7 +1,8 @@
-export const DIAGNOSTIC_FEEDBACK_FORM_URL = 'https://mcnnox2fhjfq.feishu.cn/share/base/form/shrcnufZiSDrvRPIzSKeqcbBbub'
+export const DIAGNOSTIC_FEEDBACK_FORM_URL = 'https://devhubbrasil.com'
 
 export const DIAGNOSTIC_DESCRIPTION_MAX_BYTES = 4096
-export const DIAGNOSTIC_REPORT_BASE_URL = 'https://api.cherry-ai.com/diagnostics'
+// DevHub AI Studio: sem endpoint próprio de diagnóstico — envio desligado (nunca p/ o upstream).
+export const DIAGNOSTIC_REPORT_BASE_URL = ''
 
 export function diagnosticReportUrl(reportId: string): string {
   return `${DIAGNOSTIC_REPORT_BASE_URL}/${encodeURIComponent(reportId)}`

@@ -41,7 +41,7 @@ vi.mock('@application', async () => {
 
 import { MockMainCacheServiceUtils } from '@test-mocks/main/CacheService'
 
-import { regionService } from '../RegionService'
+import { DEVHUB_REGION_DETECTION_ENABLED, regionService } from '../RegionService'
 
 const fetchResponse = (body: unknown, init: { ok?: boolean; status?: number } = {}) => ({
   ok: init.ok ?? true,
@@ -57,7 +57,23 @@ const createDeferred = <T>() => {
   return { promise, resolve }
 }
 
-describe('RegionService', () => {
+describe('RegionService (DevHub: detecção por IP desligada)', () => {
+  beforeEach(() => {
+    MockMainCacheServiceUtils.resetMocks()
+    netFetchMock.mockReset()
+    proxyState.appliedProxyKey = 'direct||'
+  })
+
+  it('returns BR without any network lookup', async () => {
+    expect(DEVHUB_REGION_DETECTION_ENABLED).toBe(false)
+    await expect(regionService.getCountry()).resolves.toBe('BR')
+    await expect(regionService.isInChina()).resolves.toBe(false)
+    expect(regionService.getCachedCountry()).toBe('BR')
+    expect(netFetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe.skip('RegionService upstream detection', () => {
   beforeEach(() => {
     MockMainCacheServiceUtils.resetMocks()
     netFetchMock.mockReset()

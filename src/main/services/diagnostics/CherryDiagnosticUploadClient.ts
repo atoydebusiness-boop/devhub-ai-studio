@@ -195,6 +195,7 @@ export class CherryDiagnosticUploadClient {
   }
 
   async upload(input: CherryDiagnosticUploadInput): Promise<CherryDiagnosticUploadResult> {
+    if (!DIAGNOSTIC_REPORT_BASE_URL) return rejected('submission_rejected')
     if (!isZipPath(input.fileName)) return rejected('invalid_archive')
 
     let snapshot: ReadableFileSnapshot | undefined

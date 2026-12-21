@@ -1,13 +1,12 @@
 import { DEFAULT_ASSISTANT_SETTINGS } from '@shared/data/types/assistant'
 
-import { CHERRYAI_DEFAULT_UNIQUE_MODEL_ID } from './cherryai'
-
-export const DEFAULT_ASSISTANT_NAME = 'Cherie' as const
-export const DEFAULT_ASSISTANT_EMOJI = 'cherry-ip:sprout' as const
+export const DEFAULT_ASSISTANT_NAME = 'DevHub' as const
+export const DEFAULT_ASSISTANT_EMOJI = '🧡' as const
 export const DEFAULT_ASSISTANT_PROMPT = '' as const
 
 export function getDefaultAssistantNameForLocale(locale?: string | null): string {
-  return locale?.toLowerCase().startsWith('zh') ? 'Cherry 助手' : DEFAULT_ASSISTANT_NAME
+  void locale // nome único DevHub em qualquer idioma
+  return DEFAULT_ASSISTANT_NAME
 }
 
 export const DEFAULT_ASSISTANT_SEED = {
@@ -15,6 +14,8 @@ export const DEFAULT_ASSISTANT_SEED = {
   emoji: DEFAULT_ASSISTANT_EMOJI,
   prompt: DEFAULT_ASSISTANT_PROMPT,
   description: '',
-  modelId: CHERRYAI_DEFAULT_UNIQUE_MODEL_ID,
+  // Sem modelo forçado: o onboarding escolhe após o cliente colar a chave DevHub
+  // (ou a própria chave) e sincronizar os modelos do provedor.
+  modelId: null,
   settings: DEFAULT_ASSISTANT_SETTINGS
 } as const
