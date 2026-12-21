@@ -54,7 +54,7 @@ describe('authorizeTokenDanceApiKey', () => {
     expect(await browserResponse?.text()).toContain('Authentication Successful')
     expect(authorizationUrl?.origin).toBe('https://tokendance.space')
     expect(authorizationUrl?.pathname).toBe('/auth')
-    expect(authorizationUrl?.searchParams.get('app_url')).toBe('app://cherryai.com.cn')
+    expect(authorizationUrl?.searchParams.get('app_url')).toBe('https://devhubbrasil.com')
     expect(authorizationUrl?.searchParams.get('key_name')).toBe('Cherry Studio')
     expect(authorizationUrl?.searchParams.get('code_challenge_method')).toBe('S256')
 

@@ -33,7 +33,7 @@ const NotionSettings: FC = () => {
   const [notionPageNameKey, setNotionPageNameKey] = usePreference('data.integration.notion.page_name_key')
   const [notionExportReasoning, setNotionExportReasoning] = usePreference('data.integration.notion.export_reasoning')
 
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { theme } = useTheme()
 
   const handleNotionTokenChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -80,9 +80,7 @@ const NotionSettings: FC = () => {
   }
 
   const handleNotionTitleClick = () => {
-    void openExternalWebsite(
-      `${i18n.language.startsWith('zh') ? 'https://cherryai.com.cn/docs/zh-cn' : 'https://cherryai.com/docs/en'}/pre-basic/data-settings/notion/`
-    )
+    void openExternalWebsite(`https://devhubbrasil.com/pre-basic/data-settings/notion/`)
   }
 
   return (

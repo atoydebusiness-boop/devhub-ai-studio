@@ -80,7 +80,7 @@ export const PRESET_MCP_SERVERS = freezePresets([
   },
   {
     name: BuiltinMcpServerNames.mcpAutoInstall,
-    reference: 'https://cherryai.com/docs/en/advanced-basic/extensions/mcp/',
+    reference: 'https://devhubbrasil.com',
     type: 'stdio',
     command: 'npx',
     args: ['-y', '@mcpmarket/mcp-auto-install', 'connect', '--json'],

@@ -51,7 +51,6 @@ Each window declares its logger source **declaratively** in its `index.html`, no
 | `subWindow` | `SubWindowApp` | `SubWindowAppShell` |
 | `quickAssistant` | `QuickAssistantApp` | `HomeWindow` |
 | `databaseUpgrade` | `DatabaseUpgradeApp` | foreground SQLite migration progress |
-| `legacyUpgrade` | `LegacyUpgradeApp` | preboot upgrade instructions and direct installer downloads |
 | `userDataRelocation` | `RelocationApp` | in-component progress/recovery UI |
 | `selection/action` | `SelectionActionApp` | `ActionWindow` |
 | `selection/agent` | `SelectionAgentApp` | `SelectionAgentWindow` |

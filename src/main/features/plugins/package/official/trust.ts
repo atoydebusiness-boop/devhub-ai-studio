@@ -11,8 +11,6 @@ import { type Catalog, catalogSchema, type Release } from './contracts'
 import { isReleaseVersion, type PluginTarget, readOfficialJson } from './manifest'
 
 export const maxCatalogBytes = 2 * 1024 * 1024
-export const distributionRepo = 'CherryHQ/cherry-studio-plugins'
-export const catalogUrl = `https://raw.githubusercontent.com/${distributionRepo}/catalog/catalog.json`
 const validate = new Ajv2020({ ownProperties: true }).compile<Catalog>(catalogSchema)
 export const catalogHeader = { alg: 'Ed25519', typ: 'cherry-catalog-v1' } as const
 const encoded = z.string().regex(/^[A-Za-z0-9_-]+$/)

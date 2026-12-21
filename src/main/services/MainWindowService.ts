@@ -18,7 +18,6 @@ import { WindowType } from '@main/core/window/types'
 import { MAIN_TITLE_BAR_HEIGHT } from '@main/core/window/windowRegistry'
 import { isMiniAppPartition } from '@main/features/miniApp/runtime/partition'
 import { t } from '@main/i18n'
-import { desktopRegionService } from '@main/services/DesktopRegionService'
 import { openRequestPath } from '@main/services/file'
 import { fitMainWindowBounds, resolveMainWindowOptions } from '@main/services/mainWindowBounds'
 import { openTabInMainWindow, resetMainRendererTabAttachDelivery } from '@main/services/mainWindowNavigation'
@@ -515,11 +514,7 @@ export class MainWindowService extends BaseService {
       noLink: true
     })
     if (response === 0) {
-      await shell.openExternal(
-        desktopRegionService.getEdition() === 'cn'
-          ? 'https://cherryai.com.cn/download'
-          : 'https://cherryai.com/download'
-      )
+      await shell.openExternal('https://devhubbrasil.com')
     }
   }
 

@@ -51,11 +51,7 @@ const SiyuanSettings: FC = () => {
   }
 
   const handleSiyuanHelpClick = () => {
-    void openExternalWebsite(
-      i18n.language.startsWith('zh')
-        ? 'https://cherryai.com.cn/docs/zh-cn/pre-basic/data-settings/siyuan/'
-        : 'https://cherryai.com/docs/en/pre-basic/data-settings/'
-    )
+    void openExternalWebsite(i18n.language.startsWith('zh') ? 'https://devhubbrasil.com' : 'https://devhubbrasil.com')
   }
 
   const handleCheckConnection = async () => {

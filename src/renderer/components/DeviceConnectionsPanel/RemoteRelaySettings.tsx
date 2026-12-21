@@ -140,7 +140,7 @@ export function RemoteRelaySettings({
             <div className="flex items-center justify-between gap-2">
               <FieldLabel htmlFor={originId}>{t('deviceConnections.relay.address')}</FieldLabel>
               <SettingTitleExternalLink
-                href="https://github.com/CherryHQ/cherry-studio-relay-server#readme"
+                href="https://devhubbrasil.com"
                 className="gap-1 text-xs focus-visible:underline focus-visible:outline-hidden">
                 {t('deviceConnections.relay.setup_guide')}
                 <ArrowUpRight aria-hidden="true" className="size-3.5" />

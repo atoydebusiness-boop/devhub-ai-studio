@@ -449,11 +449,11 @@ describe('MainWindowService', () => {
     })
 
     it.each([
-      ['cn', 'en-US', 'https://cherryai.com.cn/download'],
-      ['cn', 'zh-CN', 'https://cherryai.com.cn/download'],
-      ['global', 'zh-CN', 'https://cherryai.com/download'],
-      ['global', 'en-US', 'https://cherryai.com/download']
-    ] as const)('opens the %s download page with %s UI only after confirmation', async (edition, language, url) => {
+      ['cn', 'en-US', 'https://devhubbrasil.com'],
+      ['cn', 'zh-CN', 'https://devhubbrasil.com'],
+      ['global', 'zh-CN', 'https://devhubbrasil.com'],
+      ['global', 'en-US', 'https://devhubbrasil.com']
+    ] as const)('opens the DevHub download page with %s UI only after confirmation', async (edition, language, url) => {
       getEdition.mockReturnValue(edition)
       prefValues['app.language'] = language
       vi.mocked(dialog.showMessageBox).mockResolvedValue({ response: 0, checkboxChecked: false })

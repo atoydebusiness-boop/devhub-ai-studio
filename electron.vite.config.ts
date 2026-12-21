@@ -260,7 +260,6 @@ const RENDERER_AUX_INPUTS = {
   selectionToolbar: resolve(__dirname, 'src/renderer/windows/selection/toolbar/index.html'),
   selectionCapsule: resolve(__dirname, 'src/renderer/windows/selection/capsule/index.html'),
   databaseUpgrade: resolve(__dirname, 'src/renderer/windows/databaseUpgrade/index.html'),
-  legacyUpgrade: resolve(__dirname, 'src/renderer/windows/legacyUpgrade/index.html'),
   userDataRelocation: resolve(__dirname, 'src/renderer/windows/userDataRelocation/index.html'),
   screenshot: resolve(__dirname, 'src/renderer/windows/screenshot/index.html')
 }
